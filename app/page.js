@@ -13,6 +13,7 @@ import {
 } from "@/lib/siteData";
 import BlogCard from "@/components/blog/BlogCard";
 import { SiteIcon } from "@/components/SiteIcons";
+import SiteImage from "@/components/SiteImage";
 import { getBlogPosts } from "@/lib/blog/queries";
 import { constructMetadata } from "@/lib/seo/metadata";
 import JsonLd from "@/components/seo/JsonLd";
@@ -202,7 +203,14 @@ export default async function HomePage() {
               <div className="col-lg-6 col-md-6 aos-init mb-md-0 mb-5" data-aos="fade-left" style={{ position: "relative" }}>
                 <div className="About-image">
                   <div className="about-main-img-one" style={{ visibility: "visible", animationDuration: "2s", animationName: "zoomInUp" }}>
-                    <img src="/assets/image_33ea1c1c.png" alt="About NeoHub" />
+                    <SiteImage
+                      src="/assets/image_33ea1c1c.webp"
+                      alt="About NeoHub"
+                      width={655}
+                      height={486}
+                      sizes="(max-width: 768px) 100vw, 530px"
+                      preload
+                    />
                   </div>
                   <div className="about-counter-box d-flex">
                     {aboutHighlights.map((item, index) => (
@@ -257,7 +265,16 @@ export default async function HomePage() {
                   </div>
                   <div className="col-lg-8 col-md-6 ps-md-0 ps-sm-3">
                     <div className="spaces-image-main-box">
-                      <div className="spaces-image"><img src={space.image} alt={space.alt} /></div>
+                      <div className="spaces-image">
+                        <SiteImage
+                          src={space.image}
+                          alt={space.alt}
+                          width={850}
+                          height={500}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 849px"
+                          preload={i === 0}
+                        />
+                      </div>
                       <div className="bg-img-space"><SpaceSvg /></div>
                       <div className="slide-info"><span className="active-slide">0{i + 1}</span></div>
                     </div>
@@ -292,7 +309,15 @@ export default async function HomePage() {
             </div>
             <div className="row why-choose-grid-box align-items-stretch">
               <div className="col-xl-5 col-lg-5 col-md-12 why-choose-head-image-box order-lg-1 order-2 aos-init pt-lg-0 pt-4" data-aos="fade-right">
-                <div className="why-choose-image"><img src="/assets/image_ecf3979e.png" alt="Why choose NeoHub" /></div>
+                <div className="why-choose-image">
+                  <SiteImage
+                    src="/assets/image_ecf3979e.webp"
+                    alt="Why choose NeoHub"
+                    width={655}
+                    height={486}
+                    sizes="(max-width: 768px) 100vw, 530px"
+                  />
+                </div>
               </div>
               <div className="col-xl-7 col-lg-7 col-md-12 why-choose-head-content-box order-lg-2 order-1 aos-init" data-aos="fade-left">
                 <div className="why-choose-us-progress-box">

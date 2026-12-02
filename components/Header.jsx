@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import SiteImage from "@/components/SiteImage";
 import { usePathname } from "next/navigation";
+import { WHATSAPP_TOUR_URL } from "@/lib/siteData";
 
 const navLinks = [
   { href: "/", label: "Home", key: "home" },
@@ -15,9 +16,6 @@ const navLinks = [
   { href: "/gallery", label: "Gallery", key: "gallery" },
   { href: "/contact", label: "Contact", key: "contact" },
 ];
-
-const WHATSAPP_TOUR_URL =
-  "https://wa.me/917000481286?text=Hi%20NeoHub%2C%20I%20would%20like%20to%20book%20a%20tour%20of%20your%20coworking%20space.";
 
 export default function Header() {
   const pathname = usePathname();

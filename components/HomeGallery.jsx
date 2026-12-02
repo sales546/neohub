@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { homeGalleryImages, buildPlanWhatsAppUrl } from "@/lib/siteData";
+import { homeGalleryImages, WHATSAPP_TOUR_URL } from "@/lib/siteData";
 import SiteImage from "@/components/SiteImage";
 
 export default function HomeGallery() {
@@ -20,7 +20,7 @@ export default function HomeGallery() {
                 <div className="gallery-button-box d-flex flex-wrap gap-2 justify-content-md-start justify-content-center">
                   <a
                     className="gallery-btn btn mt-lg-3 mt-2"
-                    href={buildPlanWhatsAppUrl("workspace tour")}
+                    href={WHATSAPP_TOUR_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import HomeSliderForm from "@/components/HomeSliderForm";
-import { buildWhatsAppUrl } from "@/lib/siteData";
+import { WHATSAPP_TOUR_URL } from "@/lib/siteData";
 
 const HERO_FACTS = [
   { value: "1,000+", label: "Seats across 3 floors" },
@@ -134,7 +134,7 @@ export default function HomeHero() {
               Explore Spaces
             </Link>
             <a
-              href={buildWhatsAppUrl("Hi NeoHub, I would like to book a tour")}
+              href={WHATSAPP_TOUR_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="neo-hero-btn neo-hero-btn--ghost"

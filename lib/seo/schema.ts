@@ -1,11 +1,25 @@
 import { BreadcrumbItem, FAQItem, ServicePricingInfo } from "@/types/seo";
 import { neoHubAddresses, siteContact } from "@/lib/siteData";
+import { buildOgImageUrl } from "@/lib/seo/metadata";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.neohubspaces.in";
 
 /** Primary NAP = the centre flagged `isPrimary` (currently Bhavya), else the first row. */
 function getPrimaryCentre() {
   return neoHubAddresses.find((a) => a.isPrimary) || neoHubAddresses[0];
+}
+
+export function getWebSiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${BASE_URL}/#website`,
+    name: "NeoHub",
+    alternateName: ["NeoHub Coworking Space", "NeoHub Lucknow"],
+    url: BASE_URL,
+    publisher: { "@id": `${BASE_URL}/#organization` },
+    inLanguage: "en-IN",
+  };
 }
 
 export function getOrganizationSchema() {
@@ -19,8 +33,8 @@ export function getOrganizationSchema() {
     logo: {
       "@type": "ImageObject",
       url: `${BASE_URL}/assets/logo_67f6779b.png`,
-      width: "190",
-      height: "60",
+      width: "182",
+      height: "35",
     },
     sameAs: [
       "https://www.facebook.com/NeoHubLucknow",
@@ -36,6 +50,12 @@ export function getOrganizationSchema() {
       availableLanguage: ["en", "hi"],
       email: siteContact.email,
     },
+    subOrganization: neoHubAddresses.map((centre) => ({
+      "@type": "CoworkingSpace",
+      "@id": `${BASE_URL}/#location-${centre.id}`,
+      name: centre.name,
+      url: `${BASE_URL}${centre.pagePath || "/contact"}`,
+    })),
   };
 }
 
@@ -70,7 +90,7 @@ function centreToPlace(centre: (typeof neoHubAddresses)[number]) {
     name: centre.name,
     url: `${BASE_URL}${centre.pagePath || "/contact"}`,
     telephone: centre.phoneTel || siteContact.phoneTel,
-    image: `${BASE_URL}/assets/slider1_0fe6417c.webp`,
+    image: buildOgImageUrl(centre.name, "Coworking in Gomti Nagar, Lucknow"),
     address: {
       "@type": "PostalAddress",
       streetAddress: centre.address.split(",").slice(0, 3).join(",").trim() || centre.address,
@@ -88,6 +108,14 @@ function centreToPlace(centre: (typeof neoHubAddresses)[number]) {
   };
 }
 
+const SHARED_AMENITIES = [
+  { "@type": "LocationFeatureSpecification", name: "High-Speed Fiber Internet Backup", value: true },
+  { "@type": "LocationFeatureSpecification", name: "Uninterrupted Power Backup", value: true },
+  { "@type": "LocationFeatureSpecification", name: "Unlimited Tea and Coffee", value: true },
+  { "@type": "LocationFeatureSpecification", name: "Secure Biometric Access", value: true },
+  { "@type": "LocationFeatureSpecification", name: "Conference Rooms", value: true },
+];
+
 export function getBuildingSchema(centre: (typeof neoHubAddresses)[number]) {
   const place = centreToPlace(centre);
   return {
@@ -95,57 +123,24 @@ export function getBuildingSchema(centre: (typeof neoHubAddresses)[number]) {
     ...place,
     description: `${centre.shortName} coworking in Vibhuti Khand, Gomti Nagar, Lucknow — ${centre.seats} seats. ${centre.hours}.`,
     email: siteContact.email,
-    priceRange: "₹5500 - ₹25000",
+    priceRange: `₹${centre.pricing.workstation} - ₹${centre.pricing.cabin}`,
     hasMap: centre.googleMapsUrl,
-    parentOrganization: { "@id": `${BASE_URL}/#organization` },
-  };
-}
-
-export function getLocalBusinessSchema() {
-  const primary = getPrimaryCentre();
-  const primaryPlace = centreToPlace(primary);
-  // Hours are not the same across the network — do not copy Bhavya's 24h
-  // window onto the parent entity. Each centre is a department Place.
-  const departments = neoHubAddresses.map((c) => centreToPlace(c));
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "CoworkingSpace",
-    "@id": `${BASE_URL}/#local-business`,
-    name: "NeoHub Coworking Space Lucknow",
-    alternateName: "NeoHub Gomti Nagar",
-    description:
-      "Premium coworking in Gomti Nagar, Lucknow — private cabins, dedicated workstations, hot desks, and conference rooms across Cyber Heights, Bhavya Corporate Tower, and Experion. Hours vary by centre: Cyber Heights reception 9:00–17:00, Bhavya 24 hours, Experion 9:00–22:00.",
-    url: BASE_URL,
-    telephone: primary.phoneTel || siteContact.phoneTel,
-    email: siteContact.email,
-    priceRange: "₹5500 - ₹25000",
-    image: [
-      `${BASE_URL}/assets/slider1_0fe6417c.webp`,
-      `${BASE_URL}/assets/blog-covers/neohub-gomti-nagar-hub.webp`,
-      `${BASE_URL}/assets/blog-covers/neohub-private-cabin.webp`,
-    ],
-    address: primaryPlace.address,
-    geo: primaryPlace.geo,
-    hasMap: primary.googleMapsUrl,
     areaServed: [
       { "@type": "City", name: "Lucknow" },
       { "@type": "AdministrativeArea", name: "Gomti Nagar" },
       { "@type": "AdministrativeArea", name: "Vibhuti Khand" },
-      { "@type": "AdministrativeArea", name: "Hazratganj" },
-      { "@type": "AdministrativeArea", name: "Aliganj" },
-      { "@type": "AdministrativeArea", name: "Indira Nagar" },
     ],
-    department: departments,
-    amenityFeature: [
-      { "@type": "LocationFeatureSpecification", name: "High-Speed Fiber Internet Backup", value: true },
-      { "@type": "LocationFeatureSpecification", name: "Uninterrupted Power Backup", value: true },
-      { "@type": "LocationFeatureSpecification", name: "Unlimited Tea and Coffee", value: true },
-      { "@type": "LocationFeatureSpecification", name: "Secure Biometric Access", value: true },
-      { "@type": "LocationFeatureSpecification", name: "Conference Rooms", value: true },
-    ],
+    amenityFeature: SHARED_AMENITIES,
     parentOrganization: { "@id": `${BASE_URL}/#organization` },
   };
+}
+
+/**
+ * Independent CoworkingSpace entity per physical centre (linked via parentOrganization),
+ * following Google Search Central multi-location guidance instead of using `department`.
+ */
+export function getNetworkLocationsSchema() {
+  return neoHubAddresses.map((centre) => getBuildingSchema(centre));
 }
 
 export function getBreadcrumbSchema(items: BreadcrumbItem[]) {
@@ -187,14 +182,16 @@ export function getBlogPostingSchema(post: {
   keywords?: string[];
   articleSection?: string[];
 }) {
+  const imageUrl = post.image
+    ? (post.image.startsWith("http") ? post.image : `${BASE_URL}${post.image}`)
+    : buildOgImageUrl(post.title, "NeoHub coworking insights · Lucknow");
+
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    image: post.image
-      ? [post.image.startsWith("http") ? post.image : `${BASE_URL}${post.image}`]
-      : undefined,
+    image: [imageUrl],
     datePublished: post.datePublished || undefined,
     dateModified: post.dateModified || post.datePublished || undefined,
     author: {

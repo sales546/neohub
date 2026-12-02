@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { submitLead, openWhatsAppForLead, formatTourWhatsApp } from "@/lib/submitLead";
+import { useEffect, useRef, useState } from "react";
+import { submitLead } from "@/lib/submitLead";
 import {
+  LEAD_AMENITY_OPTIONS,
   recordClientSubmission,
   validateCompany,
   validateDate,
@@ -18,19 +19,21 @@ const EMPTY = {
   phone: "",
   date: "",
   email: "",
+  amenity: "",
   website: "",
 };
 
 export default function HomeSliderForm() {
   const [formData, setFormData] = useState(EMPTY);
-  const [formStartedAt, setFormStartedAt] = useState("");
+  const formStartedAtRef = useRef("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [status, setStatus] = useState("");
+  const [whatsAppUrl, setWhatsAppUrl] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setFormStartedAt(new Date().toISOString());
+    formStartedAtRef.current = new Date().toISOString();
   }, []);
 
   const handleChange = (e) => {
@@ -69,13 +72,15 @@ export default function HomeSliderForm() {
     e.preventDefault();
     setError("");
     setStatus("");
+    setWhatsAppUrl("");
 
+    const formStartedAt = formStartedAtRef.current;
     const result = validateLeadForm(formData, { type: "tour", formStartedAt });
 
     if (result.spamSilent) {
       setStatus("Thank you! Our team will contact you within 24 hours.");
       setFormData(EMPTY);
-      setFormStartedAt(new Date().toISOString());
+      formStartedAtRef.current = new Date().toISOString();
       return;
     }
 
@@ -94,12 +99,13 @@ export default function HomeSliderForm() {
         payload: result.cleaned,
         formStartedAt,
         sourcePath: "/",
+        openWhatsApp: true,
       });
       recordClientSubmission();
       setStatus(apiResult.message);
-      openWhatsAppForLead(formatTourWhatsApp(result.cleaned));
+      setWhatsAppUrl(apiResult.whatsAppUrl || "");
       setFormData(EMPTY);
-      setFormStartedAt(new Date().toISOString());
+      formStartedAtRef.current = new Date().toISOString();
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -191,7 +197,7 @@ export default function HomeSliderForm() {
           ) : null}
         </div>
 
-        <div className={`neo-form-field neo-form-field--full${fieldErrors.email ? " neo-form-field--error" : ""}`}>
+        <div className={`neo-form-field${fieldErrors.email ? " neo-form-field--error" : ""}`}>
           <label htmlFor="hero-email">Email <span className="neo-optional">(optional)</span></label>
           <input
             id="hero-email"
@@ -209,6 +215,21 @@ export default function HomeSliderForm() {
           {fieldErrors.email ? (
             <span id="hero-email-error" className="neo-field-error">{fieldErrors.email}</span>
           ) : null}
+        </div>
+
+        <div className={`neo-form-field${fieldErrors.amenity ? " neo-form-field--error" : ""}`}>
+          <label htmlFor="hero-amenity">Interested in <span className="neo-optional">(optional)</span></label>
+          <select
+            id="hero-amenity"
+            name="amenity"
+            value={formData.amenity}
+            onChange={handleChange}
+          >
+            <option value="">Any workspace</option>
+            {LEAD_AMENITY_OPTIONS.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
         </div>
 
         <div className="neo-hp" aria-hidden="true">
@@ -229,7 +250,24 @@ export default function HomeSliderForm() {
         {loading ? "Submitting..." : "Submit Now"}
       </button>
       {error ? <div className="form-status-message form-status-message--error" role="alert">{error}</div> : null}
-      {status ? <div className="form-status-message" role="status" aria-live="polite">{status}</div> : null}
+      {status ? (
+        <div className="form-status-message" role="status" aria-live="polite">
+          {status}
+          {whatsAppUrl ? (
+            <>
+              {" "}
+              <a
+                href={whatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontWeight: 600, textDecoration: "underline" }}
+              >
+                Continue on WhatsApp
+              </a>
+            </>
+          ) : null}
+        </div>
+      ) : null}
     </form>
   );
 }

@@ -50,6 +50,23 @@
     { "source": "/all-locations", "destination": "/gomti-nagar", "permanent": true },
     { "source": "/all-locations/", "destination": "/gomti-nagar", "permanent": true },
     { "source": "/contact/", "destination": "/contact", "permanent": true },
-    { "source": "/blog/", "destination": "/blog", "permanent": true }
+    { "source": "/blog/", "destination": "/blog", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/about-us.html", "destination": "/about-us", "permanent": true },
+    { "source": "/spaces.html", "destination": "/spaces", "permanent": true },
+    { "source": "/gallery.html", "destination": "/gallery", "permanent": true },
+    { "source": "/faqs.html", "destination": "/faqs", "permanent": true },
+    { "source": "/contact.html", "destination": "/contact", "permanent": true },
+    { "source": "/blog.html", "destination": "/blog", "permanent": true },
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/home/", "destination": "/", "permanent": true },
+    { "source": "/cyber-heights", "destination": "/levana-cyber-heights", "permanent": true },
+    { "source": "/levana", "destination": "/levana-cyber-heights", "permanent": true },
+    { "source": "/bhavya", "destination": "/bhavya-corporate-tower", "permanent": true },
+    { "source": "/bhavya-tower", "destination": "/bhavya-corporate-tower", "permanent": true },
+    { "source": "/virtual-office-gst", "destination": "/gst-registration-lucknow", "permanent": true },
+    { "source": "/virtual-office-gst-registration", "destination": "/gst-registration-lucknow", "permanent": true },
+    { "source": "/virtual-office-company-registration", "destination": "/company-registration-lucknow", "permanent": true },
+    { "source": "/category/", "destination": "/blog", "permanent": true }
   ]
 }

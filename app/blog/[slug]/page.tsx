@@ -29,7 +29,9 @@ function extractFaqs(html: string) {
   while ((match = regex.exec(html)) !== null) {
     const question = htmlToPlainText(match[1], 200);
     const answer = htmlToPlainText(match[2], 400);
-    if (question && answer) faqs.push({ question, answer });
+    if (question && question.trim().endsWith("?") && answer) {
+      faqs.push({ question, answer });
+    }
   }
   return faqs.slice(0, 6);
 }

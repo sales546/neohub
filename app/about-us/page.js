@@ -1,100 +1,90 @@
 import Link from "next/link";
 import PageBanner from "@/components/PageBanner";
 import AboutTabs from "@/components/AboutTabs";
-import { trustStats, aboutHighlights } from "@/lib/siteData";
-
+import { SiteIcon } from "@/components/SiteIcons";
+import { trustStats } from "@/lib/siteData";
 import { constructMetadata } from "@/lib/seo/metadata";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 
 export const metadata = constructMetadata({
   title: "About NeoHub | Coworking in Gomti Nagar, Lucknow",
   description:
-    "NeoHub runs three premium coworking centres in Gomti Nagar for startups and growing teams — cabins, desks, and client-ready meeting rooms.",
+    "NeoHub runs three coworking centres in Vibhuti Khand, Gomti Nagar: Cyber Heights, Bhavya (open 24h) and Experion. Cabins, desks and meeting rooms. Book a tour.",
   canonical: "/about-us",
   absoluteTitle: true,
   ogSubtitle: "Mission, vision & workspace culture in Lucknow",
   keywords: ["about neohub", "coworking company lucknow", "neohub gomti nagar"],
 });
 
-const counterIcons = [
-  "/assets/icon1_8ad8abbc.png",
-  "/assets/icon2_6f181832.png",
-  "/assets/icon3_b0096398.png",
-  "/assets/icon4_18a9771f.png",
-];
+const counterIconNames = ["users", "building", "mapPin", "star"];
 
 const counterStats = trustStats.map((stat, index) => ({
   ...stat,
-  icon: counterIcons[index] || counterIcons[0],
+  iconName: counterIconNames[index] || "building",
 }));
 
 const tabsData = [
   {
     title: "Our Mission",
-    content: "To provide professionals, freelancers, and businesses in Lucknow with a world-class, flexible workspace ecosystem that drives efficiency, collaboration, and innovation.",
+    content: "Give startups, remote teams, and branch offices in Lucknow ready-to-use desks and private cabins in Gomti Nagar without three-year leases or fit-out overhead.",
   },
   {
-    title: "Our Vision",
-    content: "To build Uttar Pradesh's most dynamic business network by connecting ambitious local entrepreneurs and scaling businesses in a premier environment.",
+    title: "Three Centres",
+    content: "Cyber Heights (130+ seats, 9 AM–5 PM), Bhavya Corporate Tower (500 seats, open 24 hours), and Experion (300+ seats, 9 AM–10 PM) — all in Vibhuti Khand.",
   },
   {
     title: "Our Commitment",
-    content: "We are committed to delivering 100% operational uptime, lightning-fast redundant internet connectivity, premium meeting environments, and top-tier hospitality.",
+    content: "Dual-fiber internet, power backup, transparent published pricing, and responsive on-floor reception from day one.",
   },
 ];
 
 export default function AboutPage() {
   return (
     <>
+      <BreadcrumbSchema items={[{ name: "Home", item: "/" }, { name: "About Us", item: "/about-us" }]} />
       <PageBanner title="About NeoHub Coworking in Lucknow" breadcrumbLabel="About Us" />
 
       <div className="about-page">
         <section id="about-sec" className="position-relative" style={{ backgroundSize: "100% 100%", backgroundPosition: "bottom" }}>
           <div className="container">
             <div className="our-about-box text-md-start text-center">
-              <div className="row">
+              <div className="row align-items-center">
                 <div className="col-md-6 align-self-center text-md-start text-center pe-lg-5 pe-md-2 aos-init" data-aos="fade-right">
                   <div className="col-md-12 col-sm-9 col-11 heading-box m-auto pb-2">
                     <p className="section-kicker">About Us</p>
                     <h2 className="about-main-heading">
-                      Discover Our Mission to Create Innovative and Inspiring Workspaces
+                      Three Coworking Floors in Vibhuti Khand, Gomti Nagar
                     </h2>
                     <p className="about-paragraph">
-                      NeoHub provides custom enterprise suites, hot desks, dedicated workstations, and meeting rooms in Gomti Nagar. Focus entirely on your vision while we handle your operations.
+                      NeoHub operates lockable private cabins, dedicated workstations, hot desks,
+                      meeting rooms, and virtual office addresses across Cyber Heights, Bhavya
+                      Corporate Tower, and Experion.
                     </p>
                     <p className="about-paragraph">
                       Teams comparing a cabin to a traditional lease can start with{" "}
                       <Link href="/blog/why-startups-choose-coworking-over-traditional-offices-lucknow">
                         why Lucknow startups choose coworking
                       </Link>
-                      , then tour Cyber Heights, Bhavya, or Experion.
+                      , then tour all three buildings in one afternoon.
                     </p>
                   </div>
 
                   <AboutTabs tabs={tabsData} />
 
-                  <div className="about-button-box pt-xl-4 pt-lg-4 pt-md-3 pt-3 pb-md-0 pb-4">
-                    <a className="about-btn btn" href="/about-us">
-                      Explore More
-                    </a>
+                  <div className="about-button-box pt-xl-4 pt-lg-4 pt-md-3 pt-3 pb-md-0 pb-4 d-flex flex-wrap gap-3 justify-content-md-start justify-content-center">
+                    <Link className="about-btn btn" href="/spaces">
+                      Explore Our Spaces
+                    </Link>
+                    <Link className="neo-btn-outline" href="/contact">
+                      Book a Free Tour
+                    </Link>
                   </div>
                 </div>
 
-                <div className="col-lg-6 col-md-6 aos-init mb-md-0 mb-5" data-aos="fade-left" style={{ position: "relative" }}>
+                <div className="col-lg-6 col-md-6 aos-init mb-md-0 mb-4" data-aos="fade-left">
                   <div className="About-image">
                     <div className="about-main-img-one" style={{ visibility: "visible", animationDuration: "2s", animationName: "zoomInUp" }}>
-                      <img src="/assets/image_33ea1c1c.webp" alt="About NeoHub" />
-                    </div>
-
-                    <div className="about-counter-box d-flex">
-                      {aboutHighlights.map((item) => (
-                        <div key={item.label} className="about-box text-start">
-                          <p className="about-inner-title">
-                            <span className="about-counter-value">{item.value}</span>
-                            <span>{item.suffix}</span>
-                          </p>
-                          <p className="about-inner-paragraph">{item.label}</p>
-                        </div>
-                      ))}
+                      <img src="/assets/image_33ea1c1c.webp" alt="Team collaborating in a NeoHub-style coworking bay" />
                     </div>
                   </div>
                 </div>
@@ -111,13 +101,13 @@ export default function AboutPage() {
                   <div key={index} className="counter-outer-box aos-init" data-aos="flip-left">
                     <div className="counter-stat-inner">
                       <div className="counter-icon-img">
-                        <img src={stat.icon} alt={stat.label} />
+                        <SiteIcon name={stat.iconName} size={24} />
                       </div>
                       <div className="counter-box">
-                        <h3>
+                        <p className="counter-number">
                           <span className="counter-value">{stat.value}</span>
                           <span>{stat.suffix}</span>
-                        </h3>
+                        </p>
                         <p className="counter-title">{stat.label}</p>
                       </div>
                     </div>

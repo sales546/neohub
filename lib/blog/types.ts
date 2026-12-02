@@ -1,8 +1,3 @@
-export type BlogCategory = {
-  slug: string;
-  label: string;
-};
-
 export type BlogPost = {
   id: string;
   slug: string;

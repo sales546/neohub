@@ -9,13 +9,24 @@ import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 import FaqAccordion from '@/components/FaqAccordion';
 import PageBanner from '@/components/PageBanner';
 import NeoHubLocations from '@/components/NeoHubLocations';
-import { getBuildingSchema, getServiceSchema } from '@/lib/seo/schema';
-import { FAQItem, ServicePricingInfo } from '@/types/seo';
+import { getBuildingSchema, getNetworkLocationsSchema, getServiceSchema } from '@/lib/seo/schema';
+import { FAQItem } from '@/types/seo';
 import { neoHubAddresses, workspaceGuideLinks } from '@/lib/siteData';
 import { isSeoLandingSlug, seoLandings, SEO_LANDING_SLUGS } from '@/lib/content/seoLandings';
+import { inr, services, serviceData, type ServiceSlug } from '@/lib/content/services';
 import SeoLandingView from '@/components/seo/SeoLandingView';
 import GomtiNagarExtras from '@/components/seo/GomtiNagarExtras';
 import MeetingRoomsExtras from '@/components/seo/MeetingRoomsExtras';
+import CentreComparison from '@/components/seo/CentreComparison';
+import PlanFitGuide from '@/components/seo/PlanFitGuide';
+
+const centreComparisonBySlug: Record<string, { product: string; priceKey?: 'cabin' | 'workstation' }> = {
+  'private-cabins': { product: 'private cabins', priceKey: 'cabin' },
+  'dedicated-desk': { product: 'dedicated desks', priceKey: 'workstation' },
+  'hot-desk': { product: 'hot desks' },
+  'conference-hall': { product: 'a conference hall' },
+};
+const planFitSlugs = ['private-cabins', 'dedicated-desk', 'hot-desk'];
 
 const CYBER_HEIGHTS_DEST =
   'Levana Cyber Heights, TC-212, Vibhuti Khand, Gomti Nagar, Lucknow';
@@ -36,10 +47,8 @@ const relatedWorkspaceLinks = [
 // Slugs data
 const localities = ['gomti-nagar', 'vibhuti-khand', 'hazratganj', 'aliganj', 'indira-nagar'] as const;
 const localitiesWithLocations = ['gomti-nagar', 'vibhuti-khand'] as const;
-const services = ['private-cabins', 'dedicated-desk', 'hot-desk', 'virtual-office', 'meeting-rooms', 'conference-hall'] as const;
 
 type LocalitySlug = typeof localities[number];
-type ServiceSlug = typeof services[number];
 
 /**
  * Commute detail for localities NeoHub serves but does not have a building in.
@@ -73,10 +82,10 @@ const localityData: Record<LocalitySlug, {
 }> = {
   'gomti-nagar': {
     name: 'Gomti Nagar',
-    metaTitle: 'Coworking Space in Gomti Nagar Lucknow | NeoHub Centres',
-    metaDescription: 'Three NeoHub centres in Vibhuti Khand — Cyber Heights, Bhavya (24h), Experion. Desks from ₹5,500/mo + GST. Tour within 24 hours.',
-    bannerTitle: 'Coworking Space in Gomti Nagar, Lucknow',
-    slogan: 'Three centres in Vibhuti Khand — desks, cabins, and meeting rooms',
+    metaTitle: 'Compare 3 Coworking Centres in Gomti Nagar | NeoHub',
+    metaDescription: 'Compare NeoHub’s Gomti Nagar centres side by side: Cyber Heights, Bhavya (open 24h) and Experion. Seats, hours and desk prices. Tour all three in one visit.',
+    bannerTitle: 'Compare NeoHub’s 3 Centres in Gomti Nagar',
+    slogan: 'Cyber Heights, Bhavya or Experion: which centre fits your team?',
     description: 'NeoHub runs three coworking centres in Vibhuti Khand, Gomti Nagar: Levana Cyber Heights (130+ seats, reception 9 AM–5 PM), Bhavya Corporate Tower (500 seats, open 24 hours), and Experion (300+ seats, 9 AM–10 PM). Dedicated desks start at ₹5,500/mo + GST, private cabins from ₹20,000/cabin/mo + GST, and meeting rooms from ₹500/hr. Book a tour within 24 hours on +91 70004 81286.',
     landmarks: ['Indira Gandhi Pratishthan', 'Levana Cyber Heights', 'Taj Mahal Palace Lucknow', 'One Awadh Center Mall'],
     mapEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d444.89040154230764!2d81.00968106592566!3d26.867826200000007!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399be3f2ba4b28db%3A0x5fa240616cd71f28!2sNeohub%20-%20Levana%20-%20Co-Working%20Spaces!5e0!3m2!1sen!2sin!4v1755697550688!5m2!1sen!2sin',
@@ -148,10 +157,11 @@ const localityData: Record<LocalitySlug, {
   },
   'hazratganj': {
     name: 'Hazratganj',
-    metaTitle: 'Coworking Office Space Hazratganj Lucknow | Flexible Desks',
-    metaDescription: 'Find flexible coworking office spaces near Hazratganj, Lucknow. NeoHub’s Gomti Nagar centres offer premium shared cabins and hot desks with easy commuting links from Hazratganj.',
-    slogan: 'Served from NeoHub Gomti Nagar — easy access from Hazratganj',
-    description: 'NeoHub does not operate a separate Hazratganj building. Teams from Hazratganj are served from our Gomti Nagar centres (Cyber Heights, Bhavya, Experion) with flexible desks, private cabins, and meeting rooms — a short commute from Lucknow’s heritage commercial core.',
+    metaTitle: 'Coworking Near Hazratganj, Lucknow | Commute Guide | NeoHub',
+    metaDescription: 'NeoHub has no Hazratganj centre. Our Gomti Nagar centres are 8–9 km away: 15–25 min by car off-peak, or Red Line to Indira Nagar plus a short auto. See routes.',
+    bannerTitle: 'Coworking Near Hazratganj: Commute Guide to NeoHub',
+    slogan: '8–9 km by road, 15–25 minutes off-peak, or the Red Line to Indira Nagar',
+    description: 'NeoHub has no building in Hazratganj. Our centres are in Vibhuti Khand, Gomti Nagar, about 8–9 km away: Levana Cyber Heights, Bhavya Corporate Tower (open 24 hours) and Experion. Most members drive via Rana Pratap Marg and Lohia Path, or ride the Red Line from Hazratganj to Indira Nagar and take an auto for the last 2.5–3 km. Below are the routes, peak-hour times, metro and bus options.',
     landmarks: ['Hazratganj Metro Station', 'Sahara Ganj Mall', 'Lucknow GPO', 'General Post Office'],
     mapEmbedUrl: directionsEmbed('Hazratganj, Lucknow, Uttar Pradesh'),
     commute: {
@@ -192,10 +202,11 @@ const localityData: Record<LocalitySlug, {
   },
   'aliganj': {
     name: 'Aliganj',
-    metaTitle: 'Shared Coworking Space Aliganj Lucknow | Virtual Office',
-    metaDescription: 'Coworking near Aliganj, Lucknow — NeoHub serves Aliganj teams from Gomti Nagar with meeting rooms, dedicated desks, and private cabins.',
-    slogan: 'Served from NeoHub Gomti Nagar — convenient for Aliganj teams',
-    description: 'NeoHub’s physical hubs are in Gomti Nagar. Startups and SMEs from Aliganj use our Cyber Heights, Bhavya, and Experion centres for Grade-A desks, cabins, and meeting rooms — without long leases or utility overheads.',
+    metaTitle: 'Coworking Near Aliganj, Lucknow | Commute Guide | NeoHub',
+    metaDescription: 'NeoHub has no Aliganj centre. Our Gomti Nagar centres are 10–12 km away, 25–35 min by car off-peak via Faizabad Road. Routes, buses and virtual office plans.',
+    bannerTitle: 'Coworking Near Aliganj: Commute Guide to NeoHub',
+    slogan: '10–12 km by road, 25–35 minutes off-peak, and driving beats the metro',
+    description: 'NeoHub has no building in Aliganj. Our centres are in Vibhuti Khand, Gomti Nagar, about 10–12 km away: Levana Cyber Heights, Bhavya Corporate Tower (open 24 hours) and Experion. Aliganj has no metro station, so most members drive via Kapoorthala, Badshah Nagar and Faizabad Road. Teams that only need a registered address use our Gomti Nagar virtual office instead of commuting.',
     landmarks: ['Aliganj Post Office', 'Kapoorthala Commercial Complex', 'Chandra Shekhar Azad Park'],
     mapEmbedUrl: directionsEmbed('Aliganj, Lucknow, Uttar Pradesh'),
     commute: {
@@ -236,10 +247,11 @@ const localityData: Record<LocalitySlug, {
   },
   'indira-nagar': {
     name: 'Indira Nagar',
-    metaTitle: 'Coworking Desk Spaces Indira Nagar Lucknow | NeoHub',
-    metaDescription: 'Coworking near Indira Nagar, Lucknow — NeoHub serves Indira Nagar professionals from Gomti Nagar with desks, cabins, and conference rooms.',
-    slogan: 'Served from NeoHub Gomti Nagar — short commute from Indira Nagar',
-    description: 'NeoHub’s centres are in Gomti Nagar (Cyber Heights, Bhavya, Experion). Professionals from Indira Nagar use our desks, cabins, and meeting rooms with a short commute — high-speed internet and professional facilities without managing a private lease.',
+    metaTitle: 'Coworking Near Indira Nagar | Commute Guide | NeoHub',
+    metaDescription: 'NeoHub’s Gomti Nagar centres are 3–5 km from Indira Nagar: 10–20 min by car off-peak, the nearest metro stop, and bus routes 16 and 103. Plan your commute here.',
+    bannerTitle: 'Coworking Near Indira Nagar: Commute Guide to NeoHub',
+    slogan: '3–5 km, 10–20 minutes off-peak: the shortest commute we serve',
+    description: 'NeoHub has no building in Indira Nagar, but it is the shortest commute of any area we serve: about 3–5 km to Vibhuti Khand, Gomti Nagar, home to our Levana Cyber Heights, Bhavya Corporate Tower (open 24 hours) and Experion centres. Indira Nagar station is the closest metro stop to our building, and city bus routes 16 and 103 run to Polytechnic in Vibhuti Khand.',
     landmarks: ['Indira Nagar Metro Station', 'Bhootnath Market', 'Shalimar Metropolis Mall'],
     mapEmbedUrl: directionsEmbed('Indira Nagar, Lucknow, Uttar Pradesh'),
     commute: {
@@ -275,253 +287,6 @@ const localityData: Record<LocalitySlug, {
       {
         question: 'Is parking available for members commuting from Indira Nagar?',
         answer: 'Yes. Levana Cyber Heights provides parking for office members and guests, so driving in from Indira Nagar and the surrounding sectors is straightforward.'
-      }
-    ]
-  }
-};
-
-// Service Content Map
-const serviceData: Record<ServiceSlug, {
-  name: string;
-  metaTitle: string;
-  metaDescription: string;
-  bannerTitle?: string;
-  heroTitle?: string;
-  lead?: string;
-  pricingDescription: string;
-  features: string[];
-  pricing: ServicePricingInfo[];
-  faqs: FAQItem[];
-}> = {
-  'private-cabins': {
-    name: 'Premium Private Cabins',
-    metaTitle: 'Private Cabin Office Spaces Lucknow | NeoHub Gomti Nagar',
-    metaDescription: 'Rent lockable private cabins for teams in Gomti Nagar, Lucknow. Soundproof office cabins, high-speed fiber backup, biometric locks, and meeting room credits.',
-    pricingDescription: 'Secure, sound-insulated private cabins designed for startups and corporate branches requiring high data privacy and dedicated assets.',
-    features: ['Biometric Access Control', 'Dedicated High-Speed Bandwidth', 'Free Printing Credits', 'Access to Reception Support', 'Unlimited Tea & Coffee'],
-    pricing: [
-      { name: 'Private Cabin — Cyber Heights / Bhavya', price: '20000', currency: 'INR', unit: 'Month + GST', unitCode: 'MON', note: 'Per cabin (typically 4–8 seats), not per seat' },
-      { name: 'Private Cabin — Experion', price: '25000', currency: 'INR', unit: 'Month + GST', unitCode: 'MON', note: 'Per cabin (typically 4–8 seats), not per seat' }
-    ],
-    faqs: [
-      {
-        question: 'Are the private cabins lockable?',
-        answer: 'Yes. Every cabin is lockable with biometric access or unique keys. Only authorised members of that cabin can enter.'
-      },
-      {
-        question: 'Is ₹20,000 per seat or per cabin?',
-        answer: 'Per cabin, per month + GST. Typical layouts hold 4–8 people. A per-seat quote for a larger team is calculated on the tour from the actual floor plan.'
-      },
-      {
-        question: 'What team sizes do cabins support?',
-        answer: 'Standard cabins start around 4 seats. Enterprise suites at Cyber Heights and Bhavya can be configured for 5–50+ with custom networking if you need a larger contiguous room.'
-      },
-      {
-        question: 'Which centres offer private cabins?',
-        answer: 'All three Gomti Nagar centres — Cyber Heights, Bhavya Corporate Tower, and Experion. Bhavya is the 500-seat centre if you need room to grow without changing buildings.'
-      },
-      {
-        question: 'Is there a lock-in period?',
-        answer: 'Cabin memberships are month-to-month unless you ask for a longer hold to lock a specific layout. Confirm the current notice period on the proposal.'
-      },
-      {
-        question: 'Are meeting rooms included with a cabin?',
-        answer: 'Members get access to book conference inventory. Hourly rates start at ₹500 at Cyber Heights and Bhavya, and ₹600 at Experion. Larger workshops use the conference hall packages.'
-      }
-    ]
-  },
-  'dedicated-desk': {
-    name: 'Dedicated Desks',
-    metaTitle: 'Dedicated Desks in Gomti Nagar, Lucknow | NeoHub',
-    metaDescription: 'Book dedicated coworking desks in Gomti Nagar, Lucknow. Get your own fixed workspace, ergonomic seating, secure lockers, and gigabit fiber backup.',
-    pricingDescription: 'Your own fixed desk in a vibrant shared space. Ideal for freelancers, remote developers, and growing startup teams.',
-    features: ['Personal Assigned Desk', 'Ergonomic Office Chair', 'Secure Storage Lockers', 'High-Speed Dual Fiber Internet', 'Daily Housekeeping Services'],
-    pricing: [
-      { name: 'Workstation — Cyber Heights / Bhavya', price: '5500', currency: 'INR', unit: 'Month + GST', unitCode: 'MON', note: 'Per reserved seat / month' },
-      { name: 'Workstation — Experion', price: '6500', currency: 'INR', unit: 'Month + GST', unitCode: 'MON', note: 'Per reserved seat / month' }
-    ],
-    faqs: [
-      {
-        question: 'Do I get a locker with my dedicated desk?',
-        answer: 'Yes. Every monthly dedicated desk membership includes a personal locker at no extra charge.'
-      },
-      {
-        question: 'Is the ₹5,500 rate per seat?',
-        answer: 'Yes. Dedicated desks are billed per reserved seat per month + GST: ₹5,500 at Cyber Heights and Bhavya, ₹6,500 at Experion.'
-      },
-      {
-        question: 'Can I keep the same desk every day?',
-        answer: 'Yes. A dedicated desk is yours — it is not hot-desked overnight. That is the difference from the ₹350/day hot-desk pass.'
-      },
-      {
-        question: 'Can a small team sit together?',
-        answer: 'Yes. We cluster neighbouring dedicated desks for 2–4 person pods. If you need acoustic privacy every day, a private cabin is the better next step.'
-      },
-      {
-        question: 'What is included besides the desk?',
-        answer: 'Ergonomic chair, dual-fiber internet, housekeeping, pantry tea/coffee, reception support, and the ability to book meeting rooms by the hour.'
-      },
-      {
-        question: 'How fast can I start?',
-        answer: 'Most dedicated desks can be assigned within a few days of a confirmed tour, subject to current inventory at that centre.'
-      }
-    ]
-  },
-  'hot-desk': {
-    name: 'Flexible Hot Desks',
-    metaTitle: 'Hot Desking Lucknow | Flexible Shared Workstations',
-    metaDescription: 'Affordable hot desking plans at NeoHub Lucknow. Rent flexible shared workstations in Gomti Nagar with fast Wi-Fi and unlimited tea/coffee.',
-    pricingDescription: 'Plug-and-play flex desks in our premium open lounge area. Choose any available desk and start working instantly.',
-    features: ['Flexible Seating Arrangement', 'Gigabit Wi-Fi Connectivity', 'Access to Shared Amenities', 'Complimentary Beverages', 'Networking Events Access'],
-    pricing: [
-      { name: 'Daily Hot Desk Pass', price: '350', currency: 'INR', unit: 'Day', unitCode: 'DAY' },
-      { name: 'Monthly Hot Desk Membership', price: '3500', currency: 'INR', unit: 'Month', unitCode: 'MON' }
-    ],
-    faqs: [
-      {
-        question: 'Can I book a hot desk daily?',
-        answer: 'Yes. Daily visitor passes start at ₹350 per day, with full Wi-Fi and pantry access for that day.'
-      },
-      {
-        question: 'What is the monthly hot-desk rate?',
-        answer: '₹3,500 per month for a flexible seat in the open lounge. You pick any available desk rather than a reserved workstation.'
-      },
-      {
-        question: 'When should I upgrade to a dedicated desk?',
-        answer: 'If you are in more than 12–15 days a month, the ₹5,500 dedicated desk is usually cheaper and keeps your storage in one place.'
-      },
-      {
-        question: 'Do I need to book in advance?',
-        answer: 'Walk-ins are possible on quiet days. For Monday mornings or month-end, message us on WhatsApp so we hold a seat.'
-      },
-      {
-        question: 'Which centre should I use for a day pass?',
-        answer: 'Cyber Heights is the usual first stop. If that floor is full we will point you to Bhavya or Experion in the same corridor.'
-      },
-      {
-        question: 'Is printing included on a day pass?',
-        answer: 'Light printing is available at reception. Heavy print jobs should be flagged when you book so we can confirm credits.'
-      }
-    ]
-  },
-  'virtual-office': {
-    name: 'Virtual Offices',
-    metaTitle: 'Virtual Office Lucknow | GST & Company Registration Address',
-    metaDescription: 'Gomti Nagar business address from ₹12,000/year, or ₹18,000/year GST kit with documents. Mail handling included. No Google Business Profile.',
-    bannerTitle: 'Virtual Office in Lucknow — GST & Company Address',
-    heroTitle: 'Gomti Nagar business address, mail handling, GST kit',
-    pricingDescription: 'Establish a corporate presence with a premium address at Levana Cyber Heights, complete with mail forwarding and GST registration compliance.',
-    features: ['Premium Business Address', 'GST Registration Support', 'Company Registry Support', 'Professional Mail Handling', 'Meeting Room Access Credits'],
-    pricing: [
-      { name: 'Annual GST Registration Plan', price: '18000', currency: 'INR', unit: 'Year', unitCode: 'ANN' },
-      { name: 'Business Address Only', price: '12000', currency: 'INR', unit: 'Year', unitCode: 'ANN' }
-    ],
-    faqs: [
-      {
-        question: 'What documents are provided for GST registration?',
-        answer: 'The GST plan includes a documentation kit: landlord NOC, utility bill, rent agreement, and ownership papers your CA typically needs to file a GST address.'
-      },
-      {
-        question: 'What is the difference between ₹12,000 and ₹18,000?',
-        answer: '₹12,000/year is a business address with mail handling. ₹18,000/year is the GST-registration kit. Both are billed annually plus GST.'
-      },
-      {
-        question: 'Does a virtual office include a Google Business Profile?',
-        answer: 'No. Google requires a staffed location with your own signage. A mailing address alone is not eligible for a GBP. We do not sell or include Google listings with virtual office plans.'
-      },
-      {
-        question: 'Can I use the address for company incorporation?',
-        answer: 'Yes. The business-address plan supports company registry filings. Share the exact document list your ROC consultant needs before we issue papers.'
-      },
-      {
-        question: 'Do I get meeting room credits?',
-        answer: 'Virtual office plans include limited meeting-room access so you can take client meetings in Gomti Nagar without maintaining a full desk. Confirm the current credit on the proposal.'
-      },
-      {
-        question: 'Where is the registered address?',
-        answer: 'Levana Cyber Heights, TC-212, 2nd Floor, Vibhuti Khand, Gomti Nagar, Lucknow 226010. Mail is handled at that centre.'
-      },
-      {
-        question: 'How long does onboarding take?',
-        answer: 'Most address kits are issued within a few working days after KYC. GST filing timelines then depend on your CA, not on NeoHub.'
-      }
-    ]
-  },
-  'meeting-rooms': {
-    name: 'Meeting Rooms',
-    metaTitle: 'Meeting Rooms in Gomti Nagar Lucknow | From ₹500/hr | NeoHub',
-    metaDescription: 'Book hourly meeting & conference rooms in Gomti Nagar. ₹500/hr at Cyber Heights & Bhavya, ₹600/hr at Experion. Members and non-members.',
-    bannerTitle: 'Meeting Rooms & Conference Booking in Gomti Nagar',
-    heroTitle: 'Rates by centre',
-    lead: 'Book hourly meeting and conference rooms at NeoHub in Gomti Nagar — members and external teams. Rooms include HD screens or a projector, video-conferencing gear, whiteboard, Wi-Fi, and beverages. Rates start at ₹500/hr at Cyber Heights and Bhavya, and ₹600/hr at Experion. Call +91 70004 81286, use the contact form, or WhatsApp to check the same-day calendar.',
-    pricingDescription: 'Hourly meeting and conference rooms with AV across Cyber Heights, Bhavya, and Experion — members and non-members.',
-    features: ['High-Definition Smart Screens', 'Video Conferencing Gear', 'Whiteboards and Markers', 'Complimentary Water & Beverages', 'High-Speed Wi-Fi'],
-    pricing: [
-      { name: 'Conference Booking — Cyber Heights / Bhavya', price: '500', currency: 'INR', unit: 'Hour', unitCode: 'HUR' },
-      { name: 'Conference Booking — Experion', price: '600', currency: 'INR', unit: 'Hour', unitCode: 'HUR' },
-      { name: 'Half-day conference package', price: '7500', currency: 'INR', unit: '4 Hours', unitCode: 'HUR', unitQuantity: 4, note: 'Cyber Heights & Bhavya; ask on tour for Experion' }
-    ],
-    faqs: [
-      {
-        question: 'Can I book a meeting room for just one hour?',
-        answer: 'Yes. Bookings start at one hour. ₹500/hour at Cyber Heights and Bhavya, ₹600/hour at Experion.'
-      },
-      {
-        question: 'What capacity do the rooms hold?',
-        answer: 'Compact meeting cabins seat 4–8. Larger conference layouts seat 8–20. Tell us headcount when you book so we assign the right room.'
-      },
-      {
-        question: 'What AV is included?',
-        answer: 'HD displays or projector, video-conferencing setup, whiteboard, and Wi-Fi. Arrive 10 minutes early to test screen mirroring.'
-      },
-      {
-        question: 'Can non-members book?',
-        answer: 'Yes. External teams book hourly rooms for client visits in Gomti Nagar even if their registered office is elsewhere.'
-      },
-      {
-        question: 'Is there a full-day option?',
-        answer: 'Yes. For workshops use a half-day or full-day conference hall package rather than stacking hourly slots — from ₹7,500 for four hours.'
-      },
-      {
-        question: 'Can I book the same day?',
-        answer: 'Sometimes, if the calendar is open. For investor or client meetings, reserve at least 24 hours ahead.'
-      }
-    ]
-  },
-  'conference-hall': {
-    name: 'Corporate Conference Halls',
-    metaTitle: 'Conference Hall for Rent Lucknow | Corporate Events Space',
-    metaDescription: 'Host corporate workshops and events in Lucknow. Rent a corporate conference hall in Gomti Nagar with projector screens and sound systems.',
-    pricingDescription: 'Large conference halls designed for corporate workshops, team gatherings, seminars, and product launches with complete technical layouts.',
-    features: ['Projector Screens & Audio Systems', 'Adjustable Lighting Controls', 'Dedicated Event Coordinator', 'Catering Coordination Services', 'Separate Guest Lobby'],
-    pricing: [
-      { name: 'Half-Day Conference Hall Rent', price: '7500', currency: 'INR', unit: '4 Hours', unitCode: 'HUR', unitQuantity: 4 },
-      { name: 'Full-Day Conference Hall Rent', price: '12000', currency: 'INR', unit: '8 Hours', unitCode: 'HUR', unitQuantity: 8 }
-    ],
-    faqs: [
-      {
-        question: 'Is catering available for corporate events?',
-        answer: 'Yes. We coordinate coffee breaks and buffet lunches through partner vendors. Share dietary notes when you book.'
-      },
-      {
-        question: 'What does the hall cost?',
-        answer: '₹7,500 for a 4-hour half-day, or ₹12,000 for an 8-hour full day. AV and an event coordinator are included; catering is extra.'
-      },
-      {
-        question: 'How many people can it hold?',
-        answer: 'Layouts vary by centre. Tell us seated vs standing headcount and we will confirm the right floor before you send invites.'
-      },
-      {
-        question: 'Is there a guest lobby?',
-        answer: 'Yes. Guests check in at reception rather than walking onto the coworking floor.'
-      },
-      {
-        question: 'Can startups use it for a product launch?',
-        answer: 'Yes. Projector, audio, and lighting controls are part of the hall package. We can sequence a cabin hold the same week if you need a private prep room.'
-      },
-      {
-        question: 'How far in advance should I book?',
-        answer: 'A week is comfortable. Month-end and festival weeks fill faster — message us as soon as the date is firm.'
       }
     ]
   }
@@ -623,11 +388,30 @@ export default async function ProgrammaticPage({ params }: PageProps) {
       { name: data.name, item: `/${slug}` }
     ];
 
+    // Commute guides lead with the journey; their landmarks are starting points, so they follow it.
+    const landmarksCard = (
+      <div className="seo-card">
+        <h2 className="seo-card-title">
+          {data.commute ? `Common starting points in ${data.name}` : 'Strategic Proximity & Near Landmarks'}
+        </h2>
+        <div className="seo-landmarks-grid">
+          {data.landmarks.map((landmark, i) => (
+            <div key={i} className="seo-landmark-item">{landmark}</div>
+          ))}
+        </div>
+      </div>
+    );
+
     return (
       <>
         <PageBanner title={data.bannerTitle || `Coworking in ${data.name}`} breadcrumbLabel={data.name} />
         <BreadcrumbSchema items={breadcrumbItems} />
         <FAQSchema items={data.faqs} />
+        {slug === 'gomti-nagar'
+          ? getNetworkLocationsSchema().map((loc) => (
+              <JsonLd key={loc['@id']} data={loc} />
+            ))
+          : null}
 
         <div className="seo-page">
           <div className="container">
@@ -640,21 +424,14 @@ export default async function ProgrammaticPage({ params }: PageProps) {
 
               {slug === 'gomti-nagar' ? <GomtiNagarExtras /> : null}
 
-              <div className="seo-card">
-                <h2 className="seo-card-title">Strategic Proximity &amp; Near Landmarks</h2>
-                <div className="seo-landmarks-grid">
-                  {data.landmarks.map((landmark, i) => (
-                    <div key={i} className="seo-landmark-item">{landmark}</div>
-                  ))}
-                </div>
-              </div>
+              {data.commute ? null : landmarksCard}
 
               {data.commute ? (
                 <>
                   <div className="seo-card">
                     <h2 className="seo-card-title">Commute from {data.name} to NeoHub Gomti Nagar</h2>
                     <p className="seo-lead" style={{ textAlign: 'left', margin: '0 0 20px' }}>
-                      NeoHub does not have a building in {data.name}. The map below is a driving route to Levana Cyber Heights in Vibhuti Khand — not a centre inside {data.name}.
+                      The map below is a driving route to Levana Cyber Heights in Vibhuti Khand — not a centre inside {data.name}.
                     </p>
                     <dl className="seo-commute-grid">
                       <div className="seo-commute-item">
@@ -694,6 +471,7 @@ export default async function ProgrammaticPage({ params }: PageProps) {
                       ></iframe>
                     </div>
                   </div>
+                  {landmarksCard}
                 </>
               ) : localitiesWithLocations.includes(slug as typeof localitiesWithLocations[number]) ? (
                 <div className="seo-card">
@@ -764,9 +542,9 @@ export default async function ProgrammaticPage({ params }: PageProps) {
               <div className="seo-pricing-grid">
                 {data.pricing.map((priceItem, i) => (
                   <div key={i} className="seo-price-card">
-                    <span className="seo-price-badge">Lucknow Rate</span>
+                    <span className="seo-price-badge">{priceItem.badge || 'Lucknow Rate'}</span>
                     <h3 className="seo-price-name">{priceItem.name}</h3>
-                    <p className="seo-price-amount">₹{parseInt(priceItem.price).toLocaleString()}</p>
+                    <p className="seo-price-amount">{inr(priceItem.price)}</p>
                     <p className="seo-price-unit">per {priceItem.unit}</p>
                     {priceItem.note ? <p className="seo-price-note">{priceItem.note}</p> : null}
                     <a
@@ -775,7 +553,7 @@ export default async function ProgrammaticPage({ params }: PageProps) {
                       rel="noopener noreferrer"
                       className="seo-cta-btn"
                     >
-                      Book Instant Tour
+                      {data.ctaLabel || 'Book Free Tour'}
                     </a>
                   </div>
                 ))}
@@ -794,6 +572,10 @@ export default async function ProgrammaticPage({ params }: PageProps) {
               </div>
 
               {slug === 'meeting-rooms' ? <MeetingRoomsExtras /> : null}
+
+              {slug in centreComparisonBySlug ? <CentreComparison {...centreComparisonBySlug[slug]} /> : null}
+
+              {planFitSlugs.includes(slug) ? <PlanFitGuide /> : null}
 
               {slug === 'virtual-office' ? (
                 <div className="seo-card">

@@ -48,6 +48,8 @@ export interface ServicePricingInfo {
   taxIncluded?: boolean;
   /** Extra line shown under the billed unit, e.g. "per cabin, typically 4–8 seats". */
   note?: string;
+  /** Optional corner badge override for the pricing card. */
+  badge?: string;
 }
 
 export interface LocalitySEOData {

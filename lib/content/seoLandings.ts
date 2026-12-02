@@ -61,7 +61,7 @@ export const seoLandings: Record<string, SeoLanding> = {
     bannerTitle: "NeoHub at Levana Cyber Heights, Gomti Nagar",
     metaTitle: "NeoHub Levana Cyber Heights | Coworking in Vibhuti Khand",
     metaDescription:
-      "130+ seats on the 2nd floor of Levana Cyber Heights, opposite Indira Gandhi Pratishthan. Desks from ₹5,500/mo + GST. Reception 9 AM–5 PM.",
+      "130+ seats on the 2nd floor of Levana Cyber Heights, opposite Indira Gandhi Pratishthan. Desks from ₹5,500/mo + GST. Reception 9 AM–5 PM. Book a free tour.",
     slogan: "The original NeoHub floor in Cyber Heights",
     description:
       "Levana Cyber Heights is NeoHub’s first Gomti Nagar floor — 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan. 130+ seats, reception 9:00 AM–5:00 PM, and the standard tour building for teams comparing Cyber Heights with Bhavya and Experion. Call +91 70004 81286.",
@@ -131,7 +131,7 @@ export const seoLandings: Record<string, SeoLanding> = {
     bannerTitle: "NeoHub at Bhavya Corporate Tower (24 Hours)",
     metaTitle: "NeoHub Bhavya Corporate Tower | 24-Hour Coworking Lucknow",
     metaDescription:
-      "NeoHub’s largest Lucknow floor — 500 seats, open 24 hours, 4th Floor Bhavya Corporate Tower, Vibhuti Khand. Cabins, desks, meeting rooms.",
+      "NeoHub’s largest Lucknow floor: 500 seats, open 24 hours, 4th Floor Bhavya Corporate Tower, Vibhuti Khand. Cabins, desks and meeting rooms. Book a free tour.",
     slogan: "500 seats, open 24 hours, in Vijaipur Colony",
     description:
       "Bhavya Corporate Tower is NeoHub’s largest Lucknow floor and the only centre in the network that is staffed for 24-hour access. 4th Floor, Vijaipur Colony, Vibhuti Khand, Gomti Nagar. Call +91 70004 81286.",
@@ -201,7 +201,7 @@ export const seoLandings: Record<string, SeoLanding> = {
     bannerTitle: "NeoHub at Experion, Gomti Nagar",
     metaTitle: "NeoHub Experion Gomti Nagar | Coworking & Cabins",
     metaDescription:
-      "300+ seats on the 6th floor of Experion, Vibhuti Khand. Desks from ₹6,500/mo + GST. Open 9 AM–10 PM. Book a tour.",
+      "300+ seats on the 6th floor of Experion, Vibhuti Khand, Gomti Nagar. Desks from ₹6,500/mo + GST, cabins from ₹25,000/mo. Open 9 AM–10 PM. Book a free tour.",
     slogan: "300+ seats on the 6th floor of Experion",
     description:
       "Experion is NeoHub’s third Vibhuti Khand floor — 6th Floor, 611, Gomti Nagar, Lucknow 226010. Published rates sit a step above Cyber Heights and Bhavya (₹6,500 desks, ₹25,000 cabins). Hours 9:00 AM–10:00 PM. Call +91 70004 81286.",

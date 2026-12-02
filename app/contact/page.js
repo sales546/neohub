@@ -1,13 +1,17 @@
 import PageBanner from "@/components/PageBanner";
 import ContactForm from "@/components/ContactForm";
+import ContactMapsTabs from "@/components/ContactMapsTabs";
 import Link from "next/link";
 import { siteContact, neoHubAddresses } from "@/lib/siteData";
 import { constructMetadata } from "@/lib/seo/metadata";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import JsonLd from "@/components/seo/JsonLd";
+import { getNetworkLocationsSchema } from "@/lib/seo/schema";
 
 export const metadata = constructMetadata({
   title: "Book a Free Tour | Contact NeoHub Lucknow",
   description:
-    "Book a NeoHub tour in Gomti Nagar. Call +91 70004 81286 or email contact@neohubspaces.in — Cyber Heights, Bhavya, Experion.",
+    "Book a free NeoHub tour in Gomti Nagar, Lucknow. Call +91 70004 81286, WhatsApp or email contact@neohubspaces.in. Visit Cyber Heights, Bhavya or Experion.",
   canonical: "/contact",
   absoluteTitle: true,
   ogSubtitle: "3 locations in Gomti Nagar · Book a workspace tour",
@@ -24,6 +28,10 @@ const LocationIcon = () => (
 export default function ContactPage() {
   return (
     <>
+      <BreadcrumbSchema items={[{ name: "Home", item: "/" }, { name: "Contact", item: "/contact" }]} />
+      {getNetworkLocationsSchema().map((loc) => (
+        <JsonLd key={loc["@id"]} data={loc} />
+      ))}
       <PageBanner title="Contact NeoHub — Book a Gomti Nagar Tour" breadcrumbLabel="Contact" />
 
       <section id="Get-Contact" style={{ position: "relative" }}>
@@ -114,28 +122,7 @@ export default function ContactPage() {
       <section className="contact-maps-section">
         <div className="container">
           <h2 className="contact-maps-heading">Maps for every NeoHub centre</h2>
-          <div className="contact-maps-grid">
-            {neoHubAddresses.map((location) => (
-              <div key={location.id} className="contact-map-card">
-                <h3 className="contact-map-card-title">
-                  {location.name}
-                  {location.seats ? ` · ${location.seats} seats` : ""}
-                </h3>
-                <div className="contact-map-wrap">
-                  <iframe
-                    width="100%"
-                    height="320"
-                    style={{ border: 0 }}
-                    loading="lazy"
-                    allowFullScreen
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title={`${location.name} map`}
-                    src={location.mapEmbedUrl}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          <ContactMapsTabs locations={neoHubAddresses} />
         </div>
       </section>
     </>

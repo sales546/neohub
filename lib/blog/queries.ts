@@ -1,6 +1,6 @@
 import { getSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { getSeedPostsSorted, SEED_BLOG_CATEGORIES } from "./seed-posts";
-import type { BlogCategory, BlogPost, BlogPostCard } from "./types";
+import { getSeedPostsSorted } from "./seed-posts";
+import type { BlogPost, BlogPostCard } from "./types";
 
 const CARD_FIELDS =
   "id, slug, title, excerpt, cover_image_url, cover_image_alt, author, tags, categories, published_at, updated_at, reading_time_min";
@@ -79,24 +79,6 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
   }
 
   return getSeedPostsSorted().find((p) => p.slug === normalized) || null;
-}
-
-export async function getBlogCategories(): Promise<BlogCategory[]> {
-  if (isSupabaseConfigured()) {
-    const supabase = getSupabaseServerClient();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("blog_category")
-        .select("slug, label")
-        .order("label", { ascending: true });
-
-      if (!error && data?.length) {
-        return data as BlogCategory[];
-      }
-    }
-  }
-
-  return SEED_BLOG_CATEGORIES;
 }
 
 export async function getRelatedBlogPosts(

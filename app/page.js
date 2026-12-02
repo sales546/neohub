@@ -2,7 +2,7 @@ import Link from "next/link";
 import AboutTabs from "@/components/AboutTabs";
 import HomeGallery from "@/components/HomeGallery";
 import ClientPartners from "@/components/ClientPartners";
-import HomeHeroCarousel from "@/components/home/HomeHeroCarousel";
+import HomeHero from "@/components/home/HomeHero";
 import HomeTestimonials from "@/components/home/HomeTestimonials";
 import {
   trustStats,
@@ -12,14 +12,17 @@ import {
   workspaceGuideLinks,
 } from "@/lib/siteData";
 import BlogCard from "@/components/blog/BlogCard";
+import { SiteIcon } from "@/components/SiteIcons";
 import { getBlogPosts } from "@/lib/blog/queries";
 import { constructMetadata } from "@/lib/seo/metadata";
+import JsonLd from "@/components/seo/JsonLd";
+import { getWebSiteSchema, getNetworkLocationsSchema } from "@/lib/seo/schema";
 
 export const metadata = constructMetadata({
   // Kept under ~58 chars so Google does not truncate it in results.
   title: "Coworking Space in Gomti Nagar, Lucknow | NeoHub",
   description:
-    "Private cabins, desks from ₹5,500/mo, and meeting rooms from ₹500/hr across Cyber Heights, Bhavya & Experion in Gomti Nagar.",
+    "Coworking in Gomti Nagar, Lucknow: private cabins, desks from ₹5,500/mo and meeting rooms from ₹500/hr at Cyber Heights, Bhavya & Experion. Book a free tour.",
   canonical: "/",
   absoluteTitle: true,
   ogSubtitle: "Bhavya · Cyber Heights · Experion · Gomti Nagar",
@@ -33,20 +36,20 @@ export const metadata = constructMetadata({
 });
 
 const services = [
-  { icon: "/assets/Fast-Internet_6e6687e1.png", title: "Fast Internet", desc: "Dual-fiber gigabit internet with automated failover and enterprise-grade security protocols." },
-  { icon: "/assets/24-Hr-Access_c185eeab.png", title: "24 Hr Access", desc: "Work at your own pace with secure biometric access cards available around the clock." },
-  { icon: "/assets/HD-Projector_373f8602.png", title: "HD Projector", desc: "Ultra-HD projection screens and wireless smart TV casting for premium client presentations." },
-  { icon: "/assets/Cleaning-Services_be12d1fb.png", title: "Cleaning Services", desc: "Continuous cleaning and sanitization services to ensure a clean, germ-free workspace." },
-  { icon: "/assets/Car-Parking_c348be3d.png", title: "Car Parking", desc: "Ample reserved and visitor parking spaces in the Cyber Heights basement and ground level." },
-  { icon: "/assets/Office-Equipment_9b486f0c.png", title: "Office Equipment", desc: "High-speed printing, scanning, shredding facilities, and general stationery support." },
-  { icon: "/assets/Personal-Lockers_ee033c9d.png", title: "Personal Lockers", desc: "Secure, digital-locking storage compartments for your personal files and valuables." },
-  { icon: "/assets/Coffee-Machine_31854002.png", title: "Coffee Machine", desc: "Unlimited premium ground coffee, assorted teas, and filtered drinking water at the pantry." },
+  { iconName: "wifi", title: "Fast Internet", desc: "Dual-fiber gigabit internet with automated failover and enterprise-grade security protocols." },
+  { iconName: "clock", title: "24 Hr Access", desc: "Work at your own pace with secure biometric access cards available around the clock." },
+  { iconName: "projector", title: "HD Projector", desc: "Ultra-HD projection screens and wireless smart TV casting for premium client presentations." },
+  { iconName: "sparkles", title: "Cleaning Services", desc: "Continuous cleaning and sanitization services to ensure a clean, germ-free workspace." },
+  { iconName: "car", title: "Car Parking", desc: "Member and visitor parking across our Vibhuti Khand buildings — confirm basement or ground bays on tour." },
+  { iconName: "printer", title: "Office Equipment", desc: "High-speed printing, scanning, shredding facilities, and general stationery support." },
+  { iconName: "lock", title: "Personal Lockers", desc: "Secure, digital-locking storage compartments for your personal files and valuables." },
+  { iconName: "coffee", title: "Coffee Machine", desc: "Unlimited premium ground coffee, assorted teas, and filtered drinking water at the pantry." },
 ];
 
 const aboutTabs = [
-  { title: "Our Mission", content: "To provide professionals, freelancers, and businesses in Lucknow with a world-class, flexible workspace ecosystem that drives efficiency, collaboration, and innovation." },
-  { title: "Our Vision", content: "To build Uttar Pradesh's most dynamic business network by connecting ambitious local entrepreneurs and scaling businesses in a premier environment." },
-  { title: "Our Commitment", content: "We are committed to delivering 100% operational uptime, lightning-fast redundant internet connectivity, premium meeting environments, and top-tier hospitality." },
+  { title: "Our Mission", content: "Give freelancers, startups, and branch offices in Lucknow ready-to-work desks and lockable cabins in Gomti Nagar without three-year lease lock-ins or utility setup." },
+  { title: "Our Vision", content: "Run practical, well-maintained floors across Vibhuti Khand where small teams can start with one desk and expand into a private cabin in the same neighbourhood." },
+  { title: "Our Commitment", content: "Dual-fiber internet, generator backup, transparent published rates, and responsive on-floor reception across Cyber Heights, Bhavya, and Experion." },
 ];
 
 const spacesCarousel = [
@@ -56,7 +59,7 @@ const spacesCarousel = [
     desc: "Secure, lockable cabins tailored for startups and businesses requiring high privacy and dedicated bandwidth.",
     image: "/assets/spaces-private-cabins.webp",
     alt: "Private office spaces at NeoHub Lucknow",
-    info: [["Capacity", "4–15 seats"], ["Status", "Available"], ["Access", "24/7"], ["Type", "Private Cabin"], ["WiFi", "Gigabit"], ["From", "₹20,000/mo"]],
+    info: [["Capacity", "4–15 seats"], ["Status", "Available"], ["Access", "24/7 (Bhavya)"], ["Type", "Private Cabin"], ["WiFi", "Gigabit"], ["From", "₹20,000/mo"]],
   },
   {
     title: "Flexible Hot Desking",
@@ -64,15 +67,15 @@ const spacesCarousel = [
     desc: "On-demand workspace access by the day or month, giving you the freedom to work from any open seat in the hub.",
     image: "/assets/spaces-hot-desking.webp",
     alt: "Hot desking coworking tables at NeoHub Gomti Nagar",
-    info: [["Pass", "Daily / Monthly"], ["Status", "Available"], ["Access", "24/7"], ["Type", "Hot Desk"], ["WiFi", "Gigabit"], ["From", "Enquire"]],
+    info: [["Pass", "Daily / Monthly"], ["Status", "Available"], ["Hours", "Centre hours"], ["Type", "Hot Desk"], ["WiFi", "Gigabit"], ["From", "₹350/day"]],
   },
   {
     title: "Event & Workshop Spaces",
-    href: "/contact",
+    href: "/conference-hall",
     desc: "Versatile event layouts with AV systems and projector screens to host meetups, workshops, and company announcements.",
     image: "/assets/spaces-events.webp",
     alt: "Coworking office break rooms and wellness amenities",
-    info: [["Layout", "Flexible"], ["Status", "On request"], ["AV", "Included"], ["Type", "Event Space"], ["WiFi", "Gigabit"], ["Booking", "Enquire"]],
+    info: [["Layout", "Flexible"], ["Status", "On request"], ["AV", "Included"], ["Type", "Conference Hall"], ["WiFi", "Gigabit"], ["From", "₹7,500"]],
   },
   {
     title: "Private Meeting Cabins",
@@ -80,7 +83,7 @@ const spacesCarousel = [
     desc: "Acoustic-insulated compact cabins designed for focused team discussions, video calls, or executive interviews.",
     image: "/assets/spaces-meeting-cabins.webp",
     alt: "Startup team workspaces in Lucknow",
-    info: [["Seats", "4–8"], ["Status", "Available"], ["Access", "Hourly"], ["Type", "Meeting Cabin"], ["WiFi", "Gigabit"], ["Booking", "Enquire"]],
+    info: [["Seats", "4–8"], ["Status", "Available"], ["Access", "Hourly"], ["Type", "Meeting Cabin"], ["WiFi", "Gigabit"], ["From", "₹500/hr"]],
   },
   {
     title: "Dedicated Workstations",
@@ -88,7 +91,7 @@ const spacesCarousel = [
     desc: "Your own reserved desk in a shared environment, complete with lockable drawers and premium ergonomic chairs.",
     image: "/assets/spaces-workstations.webp",
     alt: "Dedicated desks and ergonomic workstations",
-    info: [["Desk", "Reserved"], ["Status", "Available"], ["Access", "24/7"], ["Type", "Workstation"], ["WiFi", "Gigabit"], ["From", "₹5,500/mo"]],
+    info: [["Desk", "Reserved"], ["Status", "Available"], ["Access", "24/7 (Bhavya)"], ["Type", "Workstation"], ["WiFi", "Gigabit"], ["From", "₹5,500/mo"]],
   },
   {
     title: "State-of-the-Art Conference Rooms",
@@ -101,10 +104,10 @@ const spacesCarousel = [
   {
     title: "Shared Coworking Desks",
     href: "/hot-desk",
-    desc: "Flexible, plug-and-play seating options in our open-plan area, perfect for freelancers and digital nomads.",
+    desc: "Flexible, plug-and-play seating options in our open-plan area, perfect for freelancers and remote professionals.",
     image: "/assets/spaces-coworking.webp",
     alt: "Shared coworking areas and hot desks",
-    info: [["Seating", "Open plan"], ["Status", "Available"], ["Access", "24/7"], ["Type", "Coworking"], ["WiFi", "Gigabit"], ["From", "Enquire"]],
+    info: [["Seating", "Open plan"], ["Status", "Available"], ["Hours", "Centre hours"], ["Type", "Monthly Flex"], ["WiFi", "Gigabit"], ["From", "₹3,500/mo"]],
   },
   {
     title: "Enterprise Office Suites",
@@ -112,35 +115,27 @@ const spacesCarousel = [
     desc: "Fully furnished, private suites configured for team sizes of 5 to 50+ members with custom server and networking options.",
     image: "/assets/spaces-enterprise.webp",
     alt: "Business opportunities and networking lounges",
-    info: [["Teams", "5–50+"], ["Status", "Available"], ["Access", "24/7"], ["Type", "Enterprise"], ["WiFi", "Dedicated"], ["From", "Custom"]],
+    info: [["Teams", "5–50+"], ["Status", "Available"], ["Access", "24/7 (Bhavya)"], ["Type", "Enterprise"], ["WiFi", "Dedicated"], ["From", "Custom"]],
   },
 ];
 
 const whyChooseItems = [
-  { icon: "/assets/icon-img1_1286cda7.png", title: "Flexible Workspaces", desc: "Choose from hot desks, dedicated workstations, or private cabins with simple month-to-month terms." },
-  { icon: "/assets/icon-img2_7cb8ae1d.png", title: "Top-Notch Amenities", desc: "Enjoy complimentary premium tea/coffee, professional reception support, and modern printing stations." },
-  { icon: "/assets/icon-img3_bb74d0b2.png", title: "Cost-Effective Solutions", desc: "Save up to 40% compared to traditional office setups with zero upfront capital expenditure." },
-  { icon: "/assets/icon-img4_254541b0.png", title: "Gigabit Connectivity", desc: "Stay online 24/7 with dual-carrier high-speed fiber internet and automatic failover backups." },
-  { icon: "/assets/icon-img5_30808ac6.png", title: "Prime Business Location", desc: "Position your business at Levana Cyber Heights, Gomti Nagar—Lucknow's commercial landmark." },
-  { icon: "/assets/icon-img6_0b074c5f.png", title: "Vibrant Community", desc: "Network and grow alongside fellow creators, developers, and entrepreneurs in our regular events." },
+  { iconName: "layout", title: "Flexible Workspaces", desc: "Choose from hot desks, dedicated workstations, or private cabins with simple month-to-month terms." },
+  { iconName: "coffee", title: "Top-Notch Amenities", desc: "Complimentary tea/coffee, reception support, housekeeping, and printing stations included." },
+  { iconName: "rupee", title: "Transparent Pricing", desc: "Published rates from ₹350/day, ₹5,500/mo desks, and ₹20,000/cabin/mo — no surprise fit-out costs." },
+  { iconName: "zap", title: "Dual-Fiber Internet", desc: "Redundant high-speed internet and power backup so client calls stay uninterrupted." },
+  { iconName: "mapPin", title: "Three Vibhuti Khand Centres", desc: "Cyber Heights, Bhavya Corporate Tower (open 24h), and Experion — all within one Gomti Nagar corridor." },
+  { iconName: "trendingUp", title: "Easy Room to Grow", desc: "Start with a single desk and add neighbouring seats or a lockable cabin without moving buildings." },
 ];
 
-const counterIcons = [
-  "/assets/icon1_8ad8abbc.png",
-  "/assets/icon2_6f181832.png",
-  "/assets/icon3_b0096398.png",
-  "/assets/icon4_18a9771f.png",
-];
+const counterIconNames = ["users", "building", "mapPin", "star"];
 
 const counterStats = trustStats.map((stat, index) => ({
   ...stat,
-  icon: counterIcons[index] || counterIcons[0],
+  iconName: counterIconNames[index] || "building",
 }));
 
-const aboutHighlightIcons = [
-  "/assets/count-img1_7f169963.png",
-  "/assets/count-img2_1b7c2edd.png",
-];
+const aboutHighlightIcons = ["mapPin", "users"];
 
 const SpaceSvg = () => (
   <svg width="1200" height="600" viewBox="0 0 1200 600" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -155,24 +150,28 @@ export default async function HomePage() {
 
   return (
     <>
-      <HomeHeroCarousel />
+      <JsonLd data={getWebSiteSchema()} />
+      {getNetworkLocationsSchema().map((loc) => (
+        <JsonLd key={loc['@id']} data={loc} />
+      ))}
+      <HomeHero />
 
       <ClientPartners />
 
-      {/* Services */}
+      {/* Services / Amenities */}
       <section id="services-sec" className="position-relative">
         <div className="container">
-          <div className="col-md-6 col-sm-9 col-11 heading-box m-auto text-center mb-lg-5 mb-4">
-            <p className="section-kicker">Our Services</p>
-            <h2 className="about-main-heading align-self-center">Empowering Your Productivity with Our Benefits</h2>
+          <div className="col-md-7 col-sm-10 col-12 heading-box m-auto text-center mb-lg-5 mb-4">
+            <p className="section-kicker">Included Amenities</p>
+            <h2 className="about-main-heading align-self-center">Coworking Amenities in Gomti Nagar, Lucknow</h2>
           </div>
-          <div className="row">
+          <div className="neo-amenities-grid">
             {services.map((svc, i) => (
-              <div key={i} className="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 services-content-outer mb-4 aos-init" data-aos="flip-left">
+              <div key={i} className="services-content-outer">
                 <div className="service-box-outer">
-                  <div className="services-content-box align-self-center text-center">
+                  <div className="services-content-box">
                     <div className="services-img-box">
-                      <img src={svc.icon} className="mx-auto d-block" alt={svc.title} width="400" height="400" />
+                      <SiteIcon name={svc.iconName} size={22} />
                     </div>
                     <h3 className="service-title"><Link href="/spaces">{svc.title}</Link></h3>
                     <p>{svc.desc}</p>
@@ -209,7 +208,7 @@ export default async function HomePage() {
                     {aboutHighlights.map((item, index) => (
                       <div key={item.label} className="about-box text-start">
                         <div className="about-icon-img">
-                          <img src={aboutHighlightIcons[index]} alt="" aria-hidden="true" />
+                          <SiteIcon name={aboutHighlightIcons[index] || "building"} size={22} />
                         </div>
                         <p className="about-inner-title">
                           <span className="about-counter-value">{item.value}</span>
@@ -231,7 +230,7 @@ export default async function HomePage() {
         <div className="container">
           <div className="col-md-6 col-sm-9 col-11 heading-box m-auto text-center mb-lg-5 mb-4">
             <p className="section-kicker">Our Spaces</p>
-            <h2 className="about-main-heading align-self-center">Empowering Your Productivity with Our Services</h2>
+            <h2 className="about-main-heading align-self-center">Workspace Options for Teams in Lucknow</h2>
           </div>
           <div className="owl-carousel">
             {spacesCarousel.map((space, i) => (
@@ -277,36 +276,33 @@ export default async function HomePage() {
       <section id="why-choose" className="position-relative" style={{ backgroundSize: "100% 100%", backgroundPosition: "bottom" }}>
         <div className="why-choose-main-box">
           <div className="container">
-            <div className="row pb-lg-5 pb-4" style={{ justifyContent: "space-between" }}>
+            <div className="row pb-lg-4 pb-3" style={{ justifyContent: "space-between" }}>
               <div className="col-xl-6 col-lg-6 col-md-6 heading-box text-md-start text-center pe-lg-5 aos-init" data-aos="fade-right">
                 <p className="section-kicker">Why Choose Us</p>
-                <h2 className="about-main-heading align-self-center">Three Gomti Nagar centres built for growing teams</h2>
+                <h2 className="about-main-heading">Three Gomti Nagar centres built for growing teams</h2>
               </div>
               <div className="col-xl-5 col-lg-6 col-md-6 text-md-start text-center align-self-center ps-lg-4 aos-init" data-aos="fade-left">
-                <p className="about-main-paragraph align-self-center">
-                  To provide professionals, freelancers, and businesses in Lucknow with a world-class, flexible workspace ecosystem that drives efficiency, collaboration, and innovation.
+                <p className="about-main-paragraph">
+                  Three Vibhuti Khand floors with clear published rates: Cyber Heights for daytime teams, Bhavya Corporate Tower for 24-hour operations, and Experion for evening access.
+                </p>
+                <p className="about-main-paragraph mb-0">
+                  <Link href="/gomti-nagar">Compare Cyber Heights, Bhavya and Experion →</Link>
                 </p>
               </div>
             </div>
-            <div className="row why-choose-grid-box">
-              <div className="col-xl-6 col-lg-6 col-md-6 why-choose-head-image-box order-lg-1 order-md-1 order-2 aos-init pt-md-0 pt-4" data-aos="fade-right">
+            <div className="row why-choose-grid-box align-items-stretch">
+              <div className="col-xl-5 col-lg-5 col-md-12 why-choose-head-image-box order-lg-1 order-2 aos-init pt-lg-0 pt-4" data-aos="fade-right">
                 <div className="why-choose-image"><img src="/assets/image_ecf3979e.png" alt="Why choose NeoHub" /></div>
               </div>
-              <div className="col-xl-6 col-lg-6 col-md-6 why-choose-head-content-box align-self-center text-md-start text-center order-lg-2 order-md-2 order-1 aos-init" data-aos="fade-left">
+              <div className="col-xl-7 col-lg-7 col-md-12 why-choose-head-content-box order-lg-2 order-1 aos-init" data-aos="fade-left">
                 <div className="why-choose-us-progress-box">
                   {whyChooseItems.map((item, i) => (
                     <div key={i} className="why-choose-us-outer-box">
-                      <div className="row" style={{ justifyContent: "center" }}>
-                        <div className="col-md-2 col-sm-2 col-2" style={{ width: "fit-content" }}>
-                          <div className="why-choose-us-icon-img"><img src={item.icon} alt="" aria-hidden="true" /></div>
-                        </div>
-                        <div className="col-md-9 col-sm-9 col-9 ps-0 text-start">
-                          <div className="why-choose-us-box">
-                            <h3 className="why-choose-us-title pb-1">{item.title}</h3>
-                            <p className="why-choose-us-text">{item.desc}</p>
-                          </div>
-                        </div>
+                      <div className="why-choose-card-head">
+                        <div className="why-choose-us-icon-img"><SiteIcon name={item.iconName} size={20} /></div>
+                        <h3 className="why-choose-us-title">{item.title}</h3>
                       </div>
+                      <p className="why-choose-us-text">{item.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -326,11 +322,11 @@ export default async function HomePage() {
                   <div key={i} className="counter-outer-box aos-init" data-aos="flip-left">
                     <div className="row" style={{ justifyContent: "center" }}>
                       <div className="col-md-2 col-sm-2 col-2 align-self-center" style={{ width: "fit-content" }}>
-                        <div className="counter-icon-img"><img src={stat.icon} alt={stat.label} /></div>
+                        <div className="counter-icon-img"><SiteIcon name={stat.iconName} size={24} /></div>
                       </div>
                       <div className="col-md-8 col-sm-7 col-7 ps-0">
                         <div className="counter-box">
-                          <h3><span className="counter-value">{stat.value}</span><span>{stat.suffix}</span></h3>
+                          <p className="counter-number"><span className="counter-value">{stat.value}</span><span>{stat.suffix}</span></p>
                           <p className="counter-title">{stat.label}</p>
                         </div>
                       </div>
@@ -348,7 +344,7 @@ export default async function HomePage() {
         <div className="container">
           <div className="col-md-6 col-sm-9 col-11 heading-box m-auto text-center mb-lg-5 mb-4">
             <p className="section-kicker">Our Pricing</p>
-            <h2 className="about-main-heading align-self-center">Our Pricing plans</h2>
+            <h2 className="about-main-heading align-self-center">Coworking Pricing Plans in Lucknow</h2>
             <p>
               Starting rates by product. Compare all three centres on{" "}
               <Link href="/pricing">published pricing</Link>.
@@ -360,7 +356,7 @@ export default async function HomePage() {
                 <div className="pricing-plans-outer-box position-relative">
                   <div className="pricing-plans-box">
                     <p className="pricing-plan-tag align-self-center">{plan.tag}</p>
-                    <div className="pricing-plan-icon"><img src={plan.icon} alt="" aria-hidden="true" /></div>
+                    <div className="pricing-plan-icon"><SiteIcon name={plan.iconName} size={28} /></div>
                     <h3>{plan.name}</h3>
                     <div className="price-plan">
                       <p className="dollar">₹</p>

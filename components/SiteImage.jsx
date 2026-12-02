@@ -18,6 +18,7 @@ export default function SiteImage({
   className = undefined,
   style = undefined,
   quality = undefined,
+  unoptimized = false,
 }) {
   const decorative = alt === "";
   // Next.js 16 deprecates `priority` in favor of `preload`. Keep both so
@@ -29,6 +30,7 @@ export default function SiteImage({
     className,
     style,
     quality,
+    unoptimized: unoptimized || undefined,
     preload: shouldPreload || undefined,
     loading: shouldPreload ? undefined : loading,
     decoding,

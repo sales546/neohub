@@ -24,8 +24,6 @@ export const DEFAULT_SEO_KEYWORDS = [
   "premium workstations lucknow",
 ];
 
-const defaultKeywords = DEFAULT_SEO_KEYWORDS;
-
 function toAbsoluteUrl(pathOrUrl: string) {
   if (!pathOrUrl) return BASE_URL;
   if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) return pathOrUrl;
@@ -80,10 +78,10 @@ export function constructMetadata({
   const desc = clipMetaDescription(description);
 
   const assembledKeywords = Array.isArray(keywords)
-    ? [...defaultKeywords, ...keywords]
+    ? keywords
     : typeof keywords === "string"
-      ? [...defaultKeywords, keywords]
-      : defaultKeywords;
+      ? [keywords]
+      : [];
 
   const imageUrl = ogImage
     ? toAbsoluteUrl(ogImage)
@@ -153,9 +151,6 @@ export function constructMetadata({
       ...(GOOGLE_VERIFICATION ? { google: GOOGLE_VERIFICATION } : {}),
       ...(BING_VERIFICATION ? { other: { "msvalidate.01": BING_VERIFICATION } } : {}),
     },
-    other: {
-      "ai-crawlers": noIndex ? "noindex" : "index, follow",
-    },
   };
 }
 
@@ -164,7 +159,7 @@ export function rootMetadata(): Metadata {
   // Kept under ~58 chars so Google does not truncate it in results.
   const title = "Coworking Space in Gomti Nagar, Lucknow | NeoHub";
   const description =
-    "Private cabins, desks from ₹5,500/mo, and meeting rooms from ₹500/hr across Cyber Heights, Bhavya & Experion in Gomti Nagar.";
+    "Coworking in Gomti Nagar, Lucknow: private cabins, desks from ₹5,500/mo and meeting rooms from ₹500/hr at Cyber Heights, Bhavya & Experion. Book a free tour.";
 
   return {
     ...constructMetadata({

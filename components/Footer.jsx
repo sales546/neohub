@@ -78,9 +78,10 @@ export default function Footer() {
               <SiteImage
                 src="/assets/footer-logo_707a880a.png"
                 alt="NeoHub"
-                width={200}
-                height={28}
-                sizes="200px"
+                width={234}
+                height={45}
+                sizes="234px"
+                unoptimized
               />
             </Link>
             <p>

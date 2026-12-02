@@ -16,15 +16,6 @@ function post(
   };
 }
 
-export const SEED_BLOG_CATEGORIES = [
-  { slug: "coworking", label: "Coworking" },
-  { slug: "pricing", label: "Pricing" },
-  { slug: "workspaces", label: "Workspaces" },
-  { slug: "meeting-rooms", label: "Meeting Rooms" },
-  { slug: "startups", label: "Startups" },
-  { slug: "lucknow", label: "Lucknow" },
-];
-
 export const SEED_BLOG_POSTS: BlogPost[] = [
   post({
     id: "seed-008",
@@ -309,7 +300,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
     tags: ["coworking space gomti nagar", "coworking lucknow", "shared office lucknow"],
     categories: ["coworking", "lucknow"],
     published_at: "2026-07-18T09:30:00.000Z",
-    meta_title: "Best Coworking Space in Gomti Nagar (2026): What to Check Before You Book",
+    meta_title: "Best Coworking Space in Gomti Nagar: What to Check (2026)",
     meta_description:
       "Compare Gomti Nagar coworking by hours, cabin vs desk, internet, parking, and real monthly cost — with NeoHub’s three Vibhuti Khand centres.",
     focus_keyword: "coworking space in gomti nagar",
@@ -598,7 +589,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
     published_at: "2026-07-01T06:30:00.000Z",
     meta_title: "NeoHub Locations Lucknow | Cyber Heights, Bhavya, Experion",
     meta_description:
-      "Compare NeoHub’s three Lucknow coworking locations in Gomti Nagar: seat counts, pricing differences, and which centre fits your team.",
+      "Compare NeoHub’s three coworking locations in Gomti Nagar, Lucknow: seat counts, hours, pricing differences and which centre fits your team. Plan your tour.",
     focus_keyword: "neohub coworking lucknow locations",
     reading_time_min: 6,
     body_html: `

@@ -1,13 +1,14 @@
 import PageBanner from "@/components/PageBanner";
 import FaqAccordion from "@/components/FaqAccordion";
 import FAQSchema from "@/components/seo/FAQSchema";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { constructMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 
 export const metadata = constructMetadata({
   title: "NeoHub FAQs | Hours, Pricing & Membership in Lucknow",
   description:
-    "Answers on NeoHub hours, desk and cabin pricing, meeting rooms, parking, and virtual office / GST address options in Gomti Nagar.",
+    "Answers on NeoHub hours, desk and cabin prices, meeting rooms and virtual office or GST address plans in Gomti Nagar, Lucknow. Still unsure? Call us to ask.",
   canonical: "/faqs",
   absoluteTitle: true,
   ogSubtitle: "Pricing, amenities & membership answers",
@@ -38,7 +39,7 @@ const faqData = [
   {
     question: "Where is NeoHub Coworking Space located in Lucknow?",
     answer:
-      "NeoHub has three coworking centres in Gomti Nagar: (1) Levana Cyber Heights, 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan — +91 70004 81286; (2) Bhavya Corporate Tower, 4th Floor — +91 70004 81286, open 24 hours; (3) Experion, 6th Floor, 611 — opens 9 am Mon. See our Contact page for directions.",
+      "NeoHub has three coworking centres in Gomti Nagar: (1) Levana Cyber Heights, 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan — +91 70004 81286; (2) Bhavya Corporate Tower, 4th Floor — +91 70004 81286, open 24 hours; (3) Experion, 6th Floor, 611 — 9:00 AM–10:00 PM. See our Contact page for directions.",
   },
   {
     question: "What are the operating hours of NeoHub?",
@@ -55,6 +56,7 @@ const faqData = [
 export default function FaqsPage() {
   return (
     <>
+      <BreadcrumbSchema items={[{ name: "Home", item: "/" }, { name: "FAQs", item: "/faqs" }]} />
       <FAQSchema items={faqData} />
       <PageBanner title="NeoHub FAQs — Coworking in Gomti Nagar" breadcrumbLabel="FAQs" />
 

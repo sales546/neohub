@@ -102,11 +102,3 @@ export function IconCopy({ className }) {
     </svg>
   );
 }
-
-export function IconChevron({ className }) {
-  return (
-    <svg className={className} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
-    </svg>
-  );
-}

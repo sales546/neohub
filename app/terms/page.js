@@ -4,7 +4,7 @@ import { constructMetadata } from "@/lib/seo/metadata";
 export const metadata = constructMetadata({
   title: "Terms of Service",
   description:
-    "Terms of service for workspace memberships and bookings at NeoHub Coworking Space, Lucknow.",
+    "Terms of service for NeoHub Coworking in Gomti Nagar, Lucknow, covering workspace memberships and bookings at our Cyber Heights, Bhavya and Experion centres.",
   canonical: "/terms",
   ogSubtitle: "Membership & booking terms",
   noIndex: false,

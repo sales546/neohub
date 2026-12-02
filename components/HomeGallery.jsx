@@ -12,7 +12,7 @@ export default function HomeGallery() {
               <div className="gallery-head-box heading-box text-md-start text-center">
                 <p className="section-kicker">Gallery</p>
                 <h2 className="blog-main-heading align-self-center">
-                  Join Co-Working Space Today and Elevate Your Work Experience!
+                  Join a Coworking Space in Gomti Nagar Today
                 </h2>
                 <p className="home-gallery-lead">
                   Explore our private cabins, open desks, and meeting rooms at Levana Cyber Heights, Gomti Nagar.

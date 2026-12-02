@@ -58,7 +58,14 @@ export default function Header() {
       <div className="neo-header-shell">
         <div className="neo-header-inner">
           <Link href="/" className="neo-header-logo" aria-label="NeoHub Home">
-            <SiteImage src="/assets/logo_67f6779b.png" alt="NeoHub" width={168} height={40} priority />
+            <SiteImage
+              src="/assets/logo_67f6779b.png"
+              alt="NeoHub"
+              width={182}
+              height={35}
+              priority
+              unoptimized
+            />
           </Link>
 
           <nav className="neo-header-nav" aria-label="Primary">

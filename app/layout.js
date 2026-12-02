@@ -32,7 +32,6 @@ export default function RootLayout({ children }) {
     >
       <body>
         <LegacyStyles />
-        <link rel="preload" href="/assets/slider1_0fe6417c.webp" as="image" fetchPriority="high" />
         <noscript>
           <style>{`html body { visibility: visible !important; }`}</style>
         </noscript>

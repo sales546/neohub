@@ -4,7 +4,7 @@ import { constructMetadata } from "@/lib/seo/metadata";
 export const metadata = constructMetadata({
   title: "Privacy Policy",
   description:
-    "Privacy policy for NeoHub Coworking Space at Levana Cyber Heights, Gomti Nagar, Lucknow — how we collect and use enquiry data.",
+    "Privacy policy for NeoHub Coworking in Gomti Nagar, Lucknow: what enquiry data we collect through our tour and contact forms, how we use it and how to reach us.",
   canonical: "/privacy-policy",
   ogSubtitle: "How NeoHub handles your data",
 });

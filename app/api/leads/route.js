@@ -62,8 +62,17 @@ export async function POST(request) {
 
     if (error) {
       const message = error.message || "Unable to submit your request.";
-      const status = /too many/i.test(message) ? 429 : /required|valid/i.test(message) ? 400 : 400;
-      return NextResponse.json({ error: message }, { status });
+      if (error.code === "54000" || /too many/i.test(message)) {
+        return NextResponse.json({ error: message }, { status: 429 });
+      }
+      if (error.code === "22023") {
+        return NextResponse.json({ error: message }, { status: 400 });
+      }
+      console.error("submit_public_lead RPC error:", error);
+      return NextResponse.json(
+        { error: "Unable to submit your request. Please try WhatsApp." },
+        { status: 500 }
+      );
     }
 
     if (process.env.LEADS_WEBHOOK_URL && data?.ok) {

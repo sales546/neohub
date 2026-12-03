@@ -209,7 +209,7 @@ export default async function HomePage() {
                       width={655}
                       height={486}
                       sizes="(max-width: 768px) 100vw, 530px"
-                      preload
+                      loading="eager"
                     />
                   </div>
                   <div className="about-counter-box d-flex">
@@ -258,7 +258,9 @@ export default async function HomePage() {
                           ))}
                         </div>
                         <div className="spaces-button-box pt-md-4 pt-4 pb-2">
-                          <a className="spaces-btn btn" href={buildPlanWhatsAppUrl(space.title)} target="_blank" rel="noopener noreferrer">Book Now</a>
+                          <a className="spaces-btn btn" href={buildPlanWhatsAppUrl(space.title)} target="_blank" rel="noopener noreferrer">
+                            Book Now<span className="sr-only"> — {space.title}</span>
+                          </a>
                         </div>
                       </div>
                     </div>
@@ -271,8 +273,9 @@ export default async function HomePage() {
                           alt={space.alt}
                           width={850}
                           height={500}
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 849px"
-                          preload={i === 0}
+                          sizes="(max-width: 768px) 100vw, 850px"
+                          loading={i === 0 ? "eager" : "lazy"}
+                          fetchPriority={i === 0 ? "high" : undefined}
                         />
                       </div>
                       <div className="bg-img-space"><SpaceSvg /></div>
@@ -390,7 +393,9 @@ export default async function HomePage() {
                     </div>
                     <div className="pricing-package text-center"><p>{plan.desc}</p></div>
                     <div className="plan-button-box pt-xl-3 pt-lg-4 pt-md-3 pt-3">
-                      <a className="plan-btn btn" href={buildPlanWhatsAppUrl(plan.name)} target="_blank" rel="noopener noreferrer">Book Now</a>
+                      <a className="plan-btn btn" href={buildPlanWhatsAppUrl(plan.name)} target="_blank" rel="noopener noreferrer">
+                        Book Now<span className="sr-only"> — {plan.name}</span>
+                      </a>
                     </div>
                   </div>
                 </div>

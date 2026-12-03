@@ -12,6 +12,7 @@ export default function SiteImage({
   fill = false,
   priority = false,
   preload = false,
+  fetchPriority = undefined,
   loading = undefined,
   decoding = undefined,
   sizes = undefined,
@@ -21,8 +22,8 @@ export default function SiteImage({
   unoptimized = false,
 }) {
   const decorative = alt === "";
-  // Next.js 16 deprecates `priority` in favor of `preload`. Keep both so
-  // existing callers still work, and never pass loading with preload.
+  // Next.js 16 recommends loading="eager" / fetchPriority="high" when multiple
+  // candidates exist, reserving preload={true} for a single unambiguous LCP image.
   const shouldPreload = Boolean(preload || priority);
   const common = {
     src,
@@ -32,6 +33,7 @@ export default function SiteImage({
     quality,
     unoptimized: unoptimized || undefined,
     preload: shouldPreload || undefined,
+    fetchPriority: fetchPriority ?? (shouldPreload ? "high" : undefined),
     loading: shouldPreload ? undefined : loading,
     decoding,
     sizes,

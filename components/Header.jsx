@@ -61,7 +61,7 @@ export default function Header() {
               alt="NeoHub"
               width={182}
               height={35}
-              priority
+              loading="eager"
               unoptimized
             />
           </Link>

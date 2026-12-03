@@ -66,6 +66,16 @@ body a {
   color: var(--brand-orange-ink);
 }
 
+/* Override legacy-bundle.css (loaded after globals.css) on unclassed prose links */
+body main a:not([class]),
+#why-choose .about-main-paragraph a,
+#pricing_plans .heading-box p a,
+.heading-box p a {
+  color: var(--brand-orange-ink) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
 /* Lenis owns scrolling — CSS smooth-scroll would double-ease */
 html {
   scroll-behavior: auto;

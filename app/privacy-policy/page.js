@@ -1,4 +1,5 @@
 import PageBanner from "@/components/PageBanner";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { constructMetadata } from "@/lib/seo/metadata";
 
 export const metadata = constructMetadata({
@@ -12,6 +13,7 @@ export const metadata = constructMetadata({
 export default function PrivacyPolicyPage() {
   return (
     <>
+      <BreadcrumbSchema items={[{ name: "Home", item: "/" }, { name: "Privacy Policy", item: "/privacy-policy" }]} />
       <PageBanner title="Privacy Policy" />
       <section className="seo-page">
         <div className="container seo-page-inner">

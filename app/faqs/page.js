@@ -1,5 +1,6 @@
 import PageBanner from "@/components/PageBanner";
 import FaqAccordion from "@/components/FaqAccordion";
+import SiteImage from "@/components/SiteImage";
 import FAQSchema from "@/components/seo/FAQSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { constructMetadata } from "@/lib/seo/metadata";
@@ -72,7 +73,13 @@ export default function FaqsPage() {
           </div>
           <div className="row">
             <div className="col-lg-6 col-md-6 col-sm-12 faq-image pb-4">
-              <img src="/assets/faq_3e32fb3d.webp" alt="Frequently Asked Questions" />
+              <SiteImage
+                src="/assets/faq_3e32fb3d.webp"
+                alt="Frequently Asked Questions"
+                width={450}
+                height={450}
+                sizes="(max-width: 768px) 100vw, 450px"
+              />
             </div>
             <div className="col-lg-6 col-md-6 col-sm-12">
               <FaqAccordion items={faqData} />

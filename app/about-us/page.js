@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PageBanner from "@/components/PageBanner";
 import AboutTabs from "@/components/AboutTabs";
+import SiteImage from "@/components/SiteImage";
 import { SiteIcon } from "@/components/SiteIcons";
 import { trustStats } from "@/lib/siteData";
 import { constructMetadata } from "@/lib/seo/metadata";
@@ -84,7 +85,13 @@ export default function AboutPage() {
                 <div className="col-lg-6 col-md-6 aos-init mb-md-0 mb-4" data-aos="fade-left">
                   <div className="About-image">
                     <div className="about-main-img-one" style={{ visibility: "visible", animationDuration: "2s", animationName: "zoomInUp" }}>
-                      <img src="/assets/image_33ea1c1c.webp" alt="Team collaborating in a NeoHub-style coworking bay" />
+                      <SiteImage
+                        src="/assets/image_33ea1c1c.webp"
+                        alt="Team collaborating in a NeoHub-style coworking bay"
+                        width={629}
+                        height={453}
+                        sizes="(max-width: 768px) 100vw, 530px"
+                      />
                     </div>
                   </div>
                 </div>

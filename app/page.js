@@ -206,10 +206,9 @@ export default async function HomePage() {
                     <SiteImage
                       src="/assets/image_33ea1c1c.webp"
                       alt="About NeoHub"
-                      width={655}
-                      height={486}
+                      width={629}
+                      height={453}
                       sizes="(max-width: 768px) 100vw, 530px"
-                      loading="eager"
                     />
                   </div>
                   <div className="about-counter-box d-flex">

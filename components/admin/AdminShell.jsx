@@ -42,7 +42,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
-const ROLE_LABELS = {
+const ROLE_LABELS = { // keep in step with lib/admin/roles.js
+
   admin: "Owner",
   owner: "Owner",
   editor: "Content editor",

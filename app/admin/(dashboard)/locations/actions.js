@@ -101,6 +101,25 @@ export async function createGstRegistration(formData) {
   back("/admin/locations", friendly(error));
 }
 
+/** Opening hours drive SLA timers; the location is the check-in geofence. */
+export async function setCentreHours(formData) {
+  const { supabase } = await requirePermission("locations.centre.update");
+  const centreId = text(formData, "centre_id", 36);
+  const path = `/admin/locations/${centreId}`;
+  if (!isId(centreId)) back("/admin/locations", "Unknown centre.");
+  const time = (k, fallback) => (/^\d\d:\d\d$/.test(text(formData, k, 5)) ? text(formData, k, 5) : fallback);
+  const coord = (k, max) => {
+    const raw = text(formData, k, 20);
+    const v = Number(raw);
+    return raw && Number.isFinite(v) && Math.abs(v) <= max ? v : null;
+  };
+  const { error } = await supabase.from("centres").update({
+    is_24h: formData.get("is_24h") === "on", opens_at: time("opens_at", "09:00"), closes_at: time("closes_at", "21:00"), lat: coord("lat", 90), lng: coord("lng", 180),
+  }).eq("id", centreId);
+  revalidatePath(path);
+  back(path, friendly(error));
+}
+
 export async function setCentreGstRegistration(formData) {
   const { supabase } = await requirePermission("finance.entity.manage");
   const centreId = text(formData, "centre_id", 36);

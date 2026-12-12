@@ -164,5 +164,86 @@ expect("non-owners cannot read the audit log", (await as(U.cityMgr, "SELECT coun
 expect("nobody can write to the audit log directly", (await as(U.owner, "INSERT INTO public.audit_log (action, entity) VALUES ('x', 'y')")).ok, false);
 expect("nobody can delete audit entries", (await as(U.owner, "DELETE FROM public.audit_log")).ok, false);
 
+// ── Phases 1–5 ────────────────────────────────────────────────────────────────
+const bhavya = ids["bhavya-corporate-tower"];
+const s62 = ids["sector-62"];
+const portalUser = "00000000-0000-0000-0000-000000000008";
+await db.exec(`
+  INSERT INTO public.companies (id, legal_name, state_code, centre_id) VALUES
+    ('10000000-0000-0000-0000-000000000001', 'Acme Pvt Ltd', '09', '${bhavya}'),
+    ('10000000-0000-0000-0000-000000000002', 'Noida Co', '07', '${s62}');
+  INSERT INTO auth.users (id, email) VALUES ('${portalUser}', 'client@acme');
+  INSERT INTO public.portal_users (user_id, company_id, email, role) VALUES ('${portalUser}', '10000000-0000-0000-0000-000000000001', 'client@acme', 'admin');
+`);
+const acme = "10000000-0000-0000-0000-000000000001";
+const noidaCo = "10000000-0000-0000-0000-000000000002";
+expect("centre manager sees only companies in own centre", await count(U.centreMgr, "companies"), 1);
+expect("owner sees all companies", await count(U.owner, "companies"), 2);
+expect("portal user sees only own company", (await as(portalUser, "SELECT legal_name FROM public.companies")).rows.map((r) => r.legal_name), ["Acme Pvt Ltd"]);
+expect("editor cannot read companies", await count(U.editor, "companies"), 0);
+expect("centre manager cannot add a company in another city", (await as(U.centreMgr, `INSERT INTO public.companies (legal_name, centre_id) VALUES ('X', '${s62}')`)).ok, false);
+
+const draft = (company, centre, total = 1180) =>
+  `INSERT INTO public.invoices (company_id, centre_id, place_of_supply, subtotal, cgst, sgst, total, issue_date)
+   VALUES ('${company}', '${centre}', '09', 1000, 90, 90, ${total}, '2026-12-12') RETURNING id`;
+const inv1 = (await as(U.owner, draft(acme, bhavya))).rows[0].id;
+expect("issuing without a GST registration fails", (await as(U.owner, `SELECT public.issue_invoice('${inv1}')`)).ok, false);
+await db.exec(`UPDATE public.centres SET gst_registration_id = (SELECT id FROM public.gst_registrations LIMIT 1) WHERE id = '${bhavya}';
+  UPDATE public.invoices SET gst_registration_id = (SELECT id FROM public.gst_registrations LIMIT 1) WHERE id = '${inv1}';`);
+expect("portal user cannot see draft invoices", await count(portalUser, "invoices"), 0);
+expect("finance-less centre manager cannot issue", (await as(U.centreMgr, `SELECT public.issue_invoice('${inv1}')`)).ok, false);
+expect("owner issues with a gap-free number", (await as(U.owner, `SELECT public.issue_invoice('${inv1}') n`)).rows?.[0]?.n, "NH/26-27/0001");
+const inv2 = (await as(U.owner, draft(acme, bhavya))).rows[0].id;
+await db.exec(`UPDATE public.invoices SET gst_registration_id = (SELECT id FROM public.gst_registrations LIMIT 1) WHERE id = '${inv2}'`);
+expect("next invoice takes the next number", (await as(U.owner, `SELECT public.issue_invoice('${inv2}') n`)).rows?.[0]?.n, "NH/26-27/0002");
+expect("issued invoice amounts are frozen", (await as(U.owner, `UPDATE public.invoices SET total = 1 WHERE id = '${inv1}'`)).ok, false);
+expect("invoice cannot be marked paid by hand", (await as(U.owner, `UPDATE public.invoices SET status = 'paid' WHERE id = '${inv1}'`)).ok, false);
+expect("lines of issued invoices are locked", (await as(U.owner, `INSERT INTO public.invoice_lines (invoice_id, description, rate, amount) VALUES ('${inv1}', 'x', 1, 1)`)).ok, false);
+expect("portal user sees issued invoices", await count(portalUser, "invoices"), 2);
+expect("front desk cannot read invoices", await count(U.frontDesk, "invoices"), 0);
+expect("partial payment with TDS", (await as(U.owner, `INSERT INTO public.payments (invoice_id, amount, tds_amount) VALUES ('${inv1}', 1000, 100)`)).ok, true);
+expect("invoice is partially paid", (await as(U.owner, `SELECT status, amount_paid::float, tds_amount::float FROM public.invoices WHERE id = '${inv1}'`)).rows[0], { status: "partially_paid", amount_paid: 1000, tds_amount: 100 });
+await as(U.owner, `INSERT INTO public.payments (invoice_id, amount) VALUES ('${inv1}', 80)`);
+expect("balance cleared marks it paid", (await as(U.owner, `SELECT status FROM public.invoices WHERE id = '${inv1}'`)).rows[0].status, "paid");
+expect("credit note gets its own series", (await as(U.owner, `SELECT public.issue_credit_note('${inv2}', 100, 18, 'Downtime') n`)).rows?.[0]?.n, "CN/26-27/0001");
+expect("credit note above balance is refused", (await as(U.owner, `SELECT public.issue_credit_note('${inv2}', 5000, 0, 'x')`)).ok, false);
+expect("credit note reduces the balance", (await as(U.owner, `SELECT status, credited_amount::float c FROM public.invoices WHERE id = '${inv2}'`)).rows[0], { status: "partially_paid", c: 118 });
+expect("payments on drafts are refused", (await as(U.owner, `WITH d AS (${draft(acme, bhavya)}) INSERT INTO public.payments (invoice_id, amount) SELECT id, 10 FROM d`)).ok, false);
+
+// Helpdesk and portal
+expect("client raises a portal ticket", (await as(portalUser, `INSERT INTO public.tickets (centre_id, company_id, subject, source) VALUES ('${bhavya}', '${acme}', 'AC not cooling', 'portal')`)).ok, true);
+expect("client cannot raise a ticket for another company", (await as(portalUser, `INSERT INTO public.tickets (centre_id, company_id, subject, source) VALUES ('${s62}', '${noidaCo}', 'x', 'portal')`)).ok, false);
+const ticket = (await db.query("SELECT id FROM public.tickets LIMIT 1")).rows[0].id;
+expect("client cannot raise own ticket priority", (await as(portalUser, `UPDATE public.tickets SET priority = 'urgent' WHERE id = '${ticket}'`)).ok, false);
+await as(U.frontDesk, `INSERT INTO public.ticket_events (ticket_id, body, internal) VALUES ('${ticket}', 'internal note', true), ('${ticket}', 'On it', false)`);
+expect("front desk sees both ticket events", await count(U.frontDesk, "ticket_events"), 2);
+expect("client sees only public ticket events", await count(portalUser, "ticket_events"), 1);
+expect("client cannot post as staff", (await as(portalUser, `INSERT INTO public.ticket_events (ticket_id, body, author_kind) VALUES ('${ticket}', 'x', 'staff')`)).ok, false);
+expect("Noida city scope cannot see Lucknow tickets", await count(U.unscoped, "tickets"), 0);
+
+// HR privacy
+await db.exec(`INSERT INTO public.employees (id, name, centre_id, user_id) VALUES ('20000000-0000-0000-0000-000000000001', 'Ravi', '${bhavya}', '${U.frontDesk}');
+  INSERT INTO public.employee_private (employee_id, monthly_salary) VALUES ('20000000-0000-0000-0000-000000000001', 25000);`);
+expect("centre manager sees roster employees in scope", await count(U.centreMgr, "employees"), 1);
+expect("centre manager cannot read salaries", await count(U.centreMgr, "employee_private"), 0);
+expect("employee cannot read own salary row", await count(U.frontDesk, "employee_private"), 0);
+expect("employee checks in", (await as(U.frontDesk, `INSERT INTO public.attendance (employee_id, centre_id, day) VALUES ('20000000-0000-0000-0000-000000000001', '${bhavya}', '2026-12-12')`)).ok, true);
+expect("employee cannot mark attendance as manual", (await as(U.frontDesk, `INSERT INTO public.attendance (employee_id, day, method) VALUES ('20000000-0000-0000-0000-000000000001', '2026-12-13', 'manual')`)).ok, false);
+
+// Bookings and quotes
+await db.exec(`INSERT INTO public.inventory_units (centre_id, kind, code, seats) VALUES ('${bhavya}', 'meeting_room', 'MR-1', 8)`);
+const mr = await unitId("MR-1");
+const book = (from, to, who = "") => `INSERT INTO public.bookings (centre_id, inventory_unit_id, company_id, starts_at, ends_at) VALUES ('${bhavya}', '${mr}', ${who ? `'${who}'` : "NULL"}, '${from}', '${to}')`;
+expect("front desk books a room", (await as(U.frontDesk, book("2027-01-05 10:00+05:30", "2027-01-05 11:00+05:30"))).ok, true);
+expect("double booking is blocked", (await as(U.frontDesk, book("2027-01-05 10:30+05:30", "2027-01-05 11:30+05:30"))).ok, false);
+expect("client books a room at own centre", (await as(portalUser, book("2027-01-05 11:00+05:30", "2027-01-05 12:00+05:30", acme))).ok, true);
+expect("client sees the meeting room", (await as(portalUser, "SELECT code FROM public.inventory_units")).rows.map((r) => r.code), ["MR-1"]);
+const quote = (pct, status) => `INSERT INTO public.quotes (centre_id, client_name, discount_pct, status) VALUES ('${bhavya}', 'Acme', ${pct}, '${status}')`;
+expect("big discount cannot be sent unapproved", (await as(U.centreMgr, quote(25, "sent"))).ok, false);
+expect("big discount can wait for approval", (await as(U.centreMgr, quote(25, "pending_approval"))).ok, true);
+expect("centre manager cannot approve discounts", (await as(U.centreMgr, `UPDATE public.quotes SET approved_by = '${U.centreMgr}', status = 'approved'`)).ok, false);
+expect("city manager approves the discount", (await as(U.cityMgr, `UPDATE public.quotes SET approved_by = '${U.cityMgr}', status = 'approved'`)).ok, true);
+expect("money tables are audited", (await as(U.owner, "SELECT count(*)::int n FROM public.audit_log WHERE entity IN ('invoices', 'payments', 'credit_notes')")).rows[0].n > 5, true);
+
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
 process.exit(failures ? 1 : 0);

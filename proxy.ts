@@ -35,13 +35,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname !== pathname.toLowerCase() && !pathname.startsWith("/admin")) {
+  if (pathname !== pathname.toLowerCase() && !pathname.startsWith("/admin") && !pathname.startsWith("/portal")) {
     url.pathname = pathname.toLowerCase();
     return NextResponse.redirect(url, 301);
   }
 
-  // Auth session refresh + /admin gate
-  if (pathname.startsWith("/admin")) {
+  // Auth session refresh + sign-in gate for the admin and the client portal
+  if (pathname.startsWith("/admin") || pathname.startsWith("/portal")) {
     return updateSession(request);
   }
 

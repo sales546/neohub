@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       // despite the broader /api/ disallow. Google resolves the conflict by
       // longest matching path, so the more specific Allow wins.
       allow: ['/', '/sitemap.xml', '/api/og'],
-      disallow: ['/_next/', '/api/', '/admin/', '/search'],
+      disallow: ['/_next/', '/api/', '/admin/', '/portal/', '/search'],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };

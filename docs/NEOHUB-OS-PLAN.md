@@ -1,6 +1,6 @@
 # NeoHub OS: coworking operations platform plan
 
-**Status as of 12 Dec 2026** · Phase 0 built (not yet committed or deployed) · Phases 1–5 not started
+**Status as of 12 Dec 2026** · Phases 0–0.5 live in code; Phases 1–4 built in one batch (committed locally, migrations `20261212130000` and `20261212140000` not yet applied to production) · Phase 5 partly built
 
 NeoHub OS is one admin system that runs every NeoHub centre in every city: from the first enquiry to monthly GST invoices, client tickets, staff attendance and owner reports. Each client company also gets its own portal for invoices, payments, documents, bookings and complaints.
 
@@ -222,12 +222,14 @@ app/
 
 | Phase | Name | Duration (rough) | Weeks | Status |
 | --- | --- | --- | --- | --- |
-| 0 | Foundation | 2 weeks | 0–2 | 🟡 Built, not committed or deployed |
-| 1 | Clients and revenue | 4 weeks | 2–6 | ⏳ Not started |
-| 2 | Client portal and helpdesk | 3 weeks | 6–9 | ⏳ Not started |
-| 3 | People and facilities | 3 weeks | 9–12 | ⏳ Not started |
-| 4 | Bookings, automation and reports | 3 weeks | 12–15 | ⏳ Not started |
-| 5 | Scale and compliance | 2 weeks | 15–17 | ⏳ Not started |
+| 0 | Foundation | 2 weeks | 0–2 | ✅ Built and pushed |
+| 1 | Clients and revenue | 4 weeks | 2–6 | 🟡 Built, awaiting deploy (CRM, quotes, contracts, billing runs, GST invoices, payments, TDS, ageing) |
+| 2 | Client portal and helpdesk | 3 weeks | 6–9 | 🟡 Built, awaiting deploy (`/portal`, tickets with SLA, inbound email, AI reply drafts) |
+| 3 | People and facilities | 3 weeks | 9–12 | 🟡 Built, awaiting deploy (employees, attendance with geofence, rosters, leave, payroll CSV, checklists) |
+| 4 | Bookings, automation and reports | 3 weeks | 12–15 | 🟡 Built, awaiting deploy (room bookings with credits, visitors, community, daily cron rules, reports, board pack) |
+| 5 | Scale and compliance | 2 weeks | 15–17 | 🟡 Partly built (staff roles matrix, audit log, MFA, sales register and GSTR-1 exports); e-invoicing/IRN and WhatsApp templates still to do |
+
+**Turning integrations on.** Each is a no-op until its keys are set in Vercel: `RESEND_API_KEY` + `EMAIL_FROM` (email), `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET`/`RAZORPAY_WEBHOOK_SECRET` (payment links), `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_ID`, `SUPABASE_SERVICE_ROLE_KEY` (invites, cron, inbound mail), `CRON_SECRET` (daily automation at 08:00 IST), `INBOUND_EMAIL_SECRET` + `INBOUND_DEFAULT_CENTRE_ID` (email-to-ticket), `ANTHROPIC_API_KEY` (AI reply drafts).
 
 **Gates**
 

@@ -9,6 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import TodaysMoveCard from "@/components/admin/TodaysMoveCard";
 import { loadGrowthSnapshot } from "@/lib/seo/growth";
 import { formatAdminDate } from "@/lib/admin/formatDate";
+import { addDays, balanceOf, inr } from "@/lib/billing";
+import { todayISTDate } from "@/lib/admin/time";
 
 export default async function AdminHomePage() {
   const { supabase, can } = await requireAdmin();
@@ -31,10 +33,22 @@ export default async function AdminHomePage() {
       : none,
   ]);
 
+  // Operations panels: RLS already limits each to the staff member's centres.
+  const today = todayISTDate();
+  const [{ data: contracts }, { data: unpaid }, { count: openTickets }] = await Promise.all([
+    can("contracts.read") ? supabase.from("contracts").select("monthly_rate, ends_on").in("status", ["active", "notice"]) : none,
+    can("billing.read") ? supabase.from("invoices").select("due_date, total, amount_paid, tds_amount, credited_amount").eq("kind", "tax").in("status", ["issued", "partially_paid"]).lt("due_date", today) : none,
+    can("tickets.read") ? supabase.from("tickets").select("*", { count: "exact", head: true }).not("status", "in", "(resolved,closed)") : none,
+  ]);
+  const renewals = (contracts || []).filter((c) => c.ends_on && c.ends_on <= addDays(today, 60)).length;
+
   const health = growth?.health;
   const move = growth?.move;
 
   const stats = [
+    can("contracts.read") && { label: "MRR", value: inr((contracts || []).reduce((t, c) => t + Number(c.monthly_rate), 0)), hint: `${renewals} renewal(s) in 60 days` },
+    can("billing.read") && { label: "Overdue", value: inr((unpaid || []).reduce((t, i) => t + balanceOf(i), 0)), hint: `${(unpaid || []).length} invoice(s) past due` },
+    can("tickets.read") && { label: "Open tickets", value: openTickets || 0, hint: "Across your centres" },
     seeLeads && { label: "New leads", value: newLeads || 0, hint: `Needs a call · ${totalLeads || 0} in inbox`, accent: true },
     health && { label: "Drafts waiting", value: health.drafts, hint: "Unpublished posts" },
     health && { label: "Missing meta", value: health.missingMeta, hint: "Published posts to fix" },

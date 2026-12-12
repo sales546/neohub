@@ -8,6 +8,7 @@ import {
   createInventoryUnit,
   endAllocation,
   setCentreGstRegistration,
+  setCentreHours,
   updateInventoryStatus,
 } from "../actions";
 import PageHeader from "@/components/admin/PageHeader";
@@ -41,7 +42,7 @@ export default async function CentrePage({ params, searchParams }) {
   const { supabase, can } = await requireAdmin();
   const { data: centre } = await supabase
     .from("centres")
-    .select("id, name, address, hours, is_24h, seat_capacity, gst_registration_id, cities(name)")
+    .select("id, name, address, hours, is_24h, opens_at, closes_at, lat, lng, seat_capacity, gst_registration_id, cities(name)")
     .eq("id", centreId)
     .maybeSingle();
   if (!centre) notFound();
@@ -114,6 +115,26 @@ export default async function CentrePage({ params, searchParams }) {
           </Card>
         ))}
       </div>
+
+      {can("locations.centre.update") ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Opening hours & location</CardTitle>
+            <CardDescription>Ticket SLA clocks run only in opening hours. Staff check-in works within 300 m of the location.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form action={setCentreHours} className="flex flex-wrap items-end gap-3">
+              <input type="hidden" name="centre_id" value={centre.id} />
+              <Field id="opens_at" label="Opens"><Input id="opens_at" name="opens_at" type="time" defaultValue={centre.opens_at?.slice(0, 5) || "09:00"} /></Field>
+              <Field id="closes_at" label="Closes"><Input id="closes_at" name="closes_at" type="time" defaultValue={centre.closes_at?.slice(0, 5) || "21:00"} /></Field>
+              <Label className="pb-2 font-normal"><input type="checkbox" name="is_24h" defaultChecked={centre.is_24h} className="size-4 accent-primary" /> Open 24 hours</Label>
+              <Field id="lat" label="Latitude"><Input id="lat" name="lat" inputMode="decimal" defaultValue={centre.lat ?? ""} placeholder="26.8467" className="w-32" /></Field>
+              <Field id="lng" label="Longitude"><Input id="lng" name="lng" inputMode="decimal" defaultValue={centre.lng ?? ""} placeholder="80.9462" className="w-32" /></Field>
+              <Button type="submit" variant="outline">Save</Button>
+            </form>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {can("finance.entity.manage") ? (
         <Card>

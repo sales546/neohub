@@ -28,13 +28,14 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isAdminRoute = path.startsWith("/admin");
-  const isLoginRoute = path === "/admin/login";
+  // Same gate for the staff admin and the client portal, each with its own login page.
+  const area = path.startsWith("/portal") ? "/portal" : "/admin";
+  const isLoginRoute = path === `${area}/login` || path === "/portal/welcome";
 
-  if (isAdminRoute && !isLoginRoute && !user) {
+  if (!isLoginRoute && !user) {
     const redirectUrl = request.nextUrl.clone();
     const nextTarget = `${path}${request.nextUrl.search}`;
-    redirectUrl.pathname = "/admin/login";
+    redirectUrl.pathname = `${area}/login`;
     redirectUrl.search = "";
     redirectUrl.searchParams.set("next", nextTarget);
     const response = NextResponse.redirect(redirectUrl);
@@ -44,9 +45,10 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
-  if (isLoginRoute && user) {
+  // "?error=" means the page sent a signed-in user here on purpose (wrong account type); bouncing back would loop.
+  if (isLoginRoute && path !== "/portal/welcome" && user && !request.nextUrl.searchParams.has("error")) {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/admin";
+    redirectUrl.pathname = area;
     redirectUrl.search = "";
     const response = NextResponse.redirect(redirectUrl);
     supabaseResponse.cookies.getAll().forEach((cookie) => {

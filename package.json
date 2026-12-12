@@ -12,9 +12,11 @@
     "blog:covers": "python3 scripts/generate-branded-blog-covers.py",
     "indexnow": "tsx scripts/submit-indexnow.ts",
     "admin:create": "node scripts/create-admin.mjs",
-    "test:rls": "node supabase/tests/rls.test.mjs"
+    "test:rls": "node supabase/tests/rls.test.mjs",
+    "test:unit": "tsx tests/unit.test.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.110.8",
     "@vercel/analytics": "^2.0.1",

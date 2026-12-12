@@ -55,3 +55,10 @@ export function centresInScope(scope: Scope, centres: Centre[]): Centre[] {
   }
   return centres;
 }
+
+/** Centres the user can see, narrowed by the switcher, plus their ids for `.in("centre_id", ids)`. */
+export async function scopedCentres(supabase: SupabaseClient) {
+  const [{ centres, cities }, scope] = await Promise.all([loadLocations(supabase), readScope()]);
+  const visible = centresInScope(scope, centres);
+  return { centres: visible, allCentres: centres, cities, ids: visible.map((c) => c.id), byId: Object.fromEntries(centres.map((c) => [c.id, c])) };
+}

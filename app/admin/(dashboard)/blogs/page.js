@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { softDeleteBlogPost } from "./actions";
 import AdminDataTable from "@/components/admin/AdminDataTable";
 import AdminSortHeader from "@/components/admin/AdminSortHeader";
@@ -25,7 +25,7 @@ const FILTERS = [
 
 export default async function AdminBlogsPage({ searchParams }) {
   const sp = await searchParams;
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.blog.manage");
   const params = parseListParams(sp, {
     defaultSort: "updated_at",
     allowSort: ["updated_at", "title", "status"],

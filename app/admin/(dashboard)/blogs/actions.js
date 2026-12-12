@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 
 function slugify(value) {
   return String(value || "")
@@ -23,7 +23,7 @@ function readingTime(html) {
 }
 
 export async function saveBlogPost(formData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.blog.manage");
   const id = formData.get("id") || null;
   const title = String(formData.get("title") || "").trim();
   const slug = slugify(formData.get("slug") || title);
@@ -77,7 +77,7 @@ export async function saveBlogPost(formData) {
 }
 
 export async function softDeleteBlogPost(formData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.blog.manage");
   const id = formData.get("id");
   if (!id) return;
   await supabase.from("blog_post").update({ deleted_at: new Date().toISOString(), status: "draft" }).eq("id", id);

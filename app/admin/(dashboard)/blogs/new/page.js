@@ -1,11 +1,11 @@
 import BlogEditorForm from "@/components/admin/BlogEditorForm";
 import PageHeader from "@/components/admin/PageHeader";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { buildCampaignKit } from "@/lib/seo/campaignKit";
 import { saveBlogPost } from "../actions";
 
 export default async function NewBlogPage({ searchParams }) {
-  await requireAdmin();
+  await requirePermission("content.blog.manage");
   const sp = await searchParams;
   const keyword = String(sp.keyword || "").trim();
   const title = String(sp.title || "").trim();

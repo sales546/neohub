@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { updateLeadStatus } from "./actions";
 import AdminDataTable from "@/components/admin/AdminDataTable";
 import AdminSortHeader from "@/components/admin/AdminSortHeader";
@@ -47,7 +47,7 @@ const FILTERS = [
 
 export default async function AdminLeadsPage({ searchParams }) {
   const sp = await searchParams;
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("crm.lead.read");
   const params = parseListParams(sp, {
     defaultSort: "created_at",
     allowSort: ["created_at", "name", "status"],

@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 
 export async function updateLeadStatus(formData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("crm.lead.update");
   const id = formData.get("id");
   const status = formData.get("status");
   if (!id || !status) return;

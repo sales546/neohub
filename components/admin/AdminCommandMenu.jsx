@@ -12,9 +12,9 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { ADMIN_JUMP_ITEMS } from "@/components/admin/adminNav";
+import { ADMIN_JUMP_ITEMS, allowed } from "@/components/admin/adminNav";
 
-export default function AdminCommandMenu() {
+export default function AdminCommandMenu({ permissions = [] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -53,7 +53,7 @@ export default function AdminCommandMenu() {
         <CommandList>
           <CommandEmpty>No matches.</CommandEmpty>
           <CommandGroup heading="Pages">
-            {ADMIN_JUMP_ITEMS.map((item) => (
+            {allowed(ADMIN_JUMP_ITEMS, permissions).map((item) => (
               <CommandItem key={item.href} value={`${item.label} ${item.hint}`} onSelect={() => go(item)}>
                 <span className="font-medium">{item.label}</span>
                 <span className="text-muted-foreground">{item.hint}</span>

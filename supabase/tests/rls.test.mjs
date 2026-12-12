@@ -1,10 +1,11 @@
 // Runs every migration in supabase/migrations on an in-memory Postgres and checks row-level security per staff role.
 import { PGlite } from "@electric-sql/pglite";
+import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const MIG = process.argv[2] || new URL("../migrations", import.meta.url).pathname;
-const db = new PGlite();
+const db = new PGlite({ extensions: { btree_gist } });
 
 // Minimal stand-ins for what Supabase provides.
 await db.exec(`
@@ -110,8 +111,58 @@ expect("city manager cannot grant itself scopes", (await as(U.cityMgr, `INSERT I
 expect("staff cannot change their own role", (await as(U.frontDesk, `UPDATE public.admin_users SET role = 'owner' WHERE user_id = '${U.frontDesk}'`)).affected ?? 0, 0);
 expect("anonymous cannot add inventory", (await as(null, unit("bhavya-corporate-tower", "D-7"))).ok, false);
 
-// Known gap carried from before Phase 0: is_admin() opens leads to every staff role.
-expect("[known gap] front desk can read all leads", (await as(U.frontDesk, "SELECT count(*) FROM public.leads")).ok, true);
+// Phase 0.5: permissions replace is_admin() --------------------------------------------
+await db.exec(`INSERT INTO public.leads (name, phone) VALUES ('Test lead', '9876543210')`);
+const leadsFor = async (user) => (await as(user, "SELECT count(*)::int n FROM public.leads")).rows?.[0]?.n;
+expect("front desk cannot read leads", await leadsFor(U.frontDesk), 0);
+expect("editor cannot read leads", await leadsFor(U.editor), 0);
+expect("sales reads leads", await leadsFor(U.unscoped), 1);
+expect("city manager reads leads", await leadsFor(U.cityMgr), 1);
+expect("sales updates a lead", (await as(U.unscoped, "UPDATE public.leads SET status = 'contacted'")).affected, 1);
+expect("front desk cannot update a lead", (await as(U.frontDesk, "UPDATE public.leads SET status = 'closed'")).affected, 0);
+expect("editor manages blog categories", (await as(U.editor, "INSERT INTO public.blog_category (slug, label) VALUES ('t1', 'T1')")).ok, true);
+expect("sales cannot manage blog categories", (await as(U.unscoped, "INSERT INTO public.blog_category (slug, label) VALUES ('t2', 'T2')")).ok, false);
+expect("staff see only their own staff row", (await as(U.cityMgr, "SELECT count(*)::int n FROM public.admin_users")).rows[0].n, 1);
+expect("owner sees every staff row", (await as(U.owner, "SELECT count(*)::int n FROM public.admin_users")).rows[0].n, 6);
+
+// Legal entities and GST registrations
+expect(
+  "owner adds a legal entity and GST registration",
+  (await as(U.owner, `WITH e AS (INSERT INTO public.legal_entities (name, pan) VALUES ('NeoHub Spaces Pvt Ltd', 'ABCDE1234F') RETURNING id)
+     INSERT INTO public.gst_registrations (legal_entity_id, gstin, state) SELECT id, '09ABCDE1234F1Z5', 'Uttar Pradesh' FROM e`)).ok,
+  true,
+);
+expect("GST state code comes from the GSTIN", (await as(U.owner, "SELECT state_code FROM public.gst_registrations")).rows[0]?.state_code, "09");
+expect("invalid GSTIN is rejected", (await as(U.owner, `INSERT INTO public.gst_registrations (legal_entity_id, gstin, state) SELECT id, 'BAD', 'UP' FROM public.legal_entities`)).ok, false);
+expect("city manager cannot add a legal entity", (await as(U.cityMgr, "INSERT INTO public.legal_entities (name) VALUES ('Other')")).ok, false);
+expect("staff can read GST registrations", (await as(U.frontDesk, "SELECT count(*)::int n FROM public.gst_registrations")).rows[0].n, 1);
+expect("cities no longer carry a GSTIN column", (await db.query("SELECT count(*)::int n FROM information_schema.columns WHERE table_name = 'cities' AND column_name = 'gstin'")).rows[0].n, 0);
+
+// Inventory allocations
+await db.exec(`
+  INSERT INTO public.inventory_units (centre_id, kind, code, seats) VALUES
+    ('${ids["bhavya-corporate-tower"]}', 'cabin', 'C-1', 6),
+    ('${ids["sector-62"]}', 'desk', 'N-1', 1);
+`);
+const unitId = async (code) => (await db.query(`SELECT id FROM public.inventory_units WHERE code = '${code}'`)).rows[0].id;
+const c1 = await unitId("C-1");
+const n1 = await unitId("N-1");
+const allocate = (unit, from, to) =>
+  `INSERT INTO public.inventory_allocations (inventory_unit_id, client_name, seats, starts_on, ends_on) VALUES ('${unit}', 'Acme', 6, '${from}', ${to ? `'${to}'` : "NULL"})`;
+expect("centre manager allocates a unit in own centre", (await as(U.centreMgr, allocate(c1, "2027-01-01", "2027-06-30"))).ok, true);
+expect("overlapping allocation on the same unit is blocked", (await as(U.centreMgr, allocate(c1, "2027-06-01", null))).ok, false);
+expect("back-to-back allocation is allowed", (await as(U.centreMgr, allocate(c1, "2027-07-01", null))).ok, true);
+expect("city manager cannot allocate in another city", (await as(U.cityMgr, allocate(n1, "2027-01-01", null))).ok, false);
+expect("front desk cannot allocate", (await as(U.frontDesk, allocate(c1, "2028-01-01", null))).ok, false);
+expect("front desk reads own-centre allocations", (await as(U.frontDesk, "SELECT count(*)::int n FROM public.inventory_allocations")).rows[0].n, 2);
+expect("unit status 'occupied' is no longer allowed", (await as(U.owner, `UPDATE public.inventory_units SET status = 'occupied' WHERE id = '${c1}'`)).ok, false);
+
+// Audit log
+expect("audit log records changes", (await as(U.owner, "SELECT count(*)::int n FROM public.audit_log WHERE entity = 'inventory_allocations'")).rows[0].n, 2);
+expect("audit log keeps the actor", (await as(U.owner, `SELECT actor FROM public.audit_log WHERE entity = 'inventory_allocations' LIMIT 1`)).rows[0]?.actor, U.centreMgr);
+expect("non-owners cannot read the audit log", (await as(U.cityMgr, "SELECT count(*)::int n FROM public.audit_log")).rows[0].n, 0);
+expect("nobody can write to the audit log directly", (await as(U.owner, "INSERT INTO public.audit_log (action, entity) VALUES ('x', 'y')")).ok, false);
+expect("nobody can delete audit entries", (await as(U.owner, "DELETE FROM public.audit_log")).ok, false);
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
 process.exit(failures ? 1 : 0);

@@ -20,9 +20,11 @@ const STYLES = {
   medium: { variant: "outline", className: WARN },
   low: { variant: "secondary" },
   available: { variant: "outline", className: GOOD },
-  reserved: { variant: "outline", className: WARN },
-  occupied: { variant: "default" },
   blocked: { variant: "secondary" },
+  maintenance: { variant: "outline", className: WARN },
+  active: { variant: "default" },
+  ended: { variant: "secondary" },
+  cancelled: { variant: "outline" },
 };
 
 export default function StatusBadge({ status, children }) {

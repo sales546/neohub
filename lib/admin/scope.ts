@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const SCOPE_COOKIE = "nh_scope";
 
-export type City = { id: string; name: string; slug: string; state: string; gstin: string | null; is_active: boolean };
+export type City = { id: string; name: string; slug: string; state: string; is_active: boolean };
 export type Centre = {
   id: string;
   city_id: string;
@@ -13,6 +13,7 @@ export type Centre = {
   hours: string | null;
   is_24h: boolean;
   seat_capacity: number | null;
+  gst_registration_id: string | null;
   is_active: boolean;
 };
 export type Scope = { kind: "all" } | { kind: "city"; id: string } | { kind: "centre"; id: string };
@@ -23,10 +24,10 @@ export type Scope = { kind: "all" } | { kind: "city"; id: string } | { kind: "ce
  */
 export async function loadLocations(supabase: SupabaseClient) {
   const [cities, centres] = await Promise.all([
-    supabase.from("cities").select("id, name, slug, state, gstin, is_active").order("name"),
+    supabase.from("cities").select("id, name, slug, state, is_active").order("name"),
     supabase
       .from("centres")
-      .select("id, city_id, name, slug, address, hours, is_24h, seat_capacity, is_active")
+      .select("id, city_id, name, slug, address, hours, is_24h, seat_capacity, gst_registration_id, is_active")
       .order("name"),
   ]);
   if (cities.error || centres.error) return { cities: [] as City[], centres: [] as Centre[], ready: false };

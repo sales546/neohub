@@ -13,7 +13,7 @@
  */
 
 import { createSign } from "crypto";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 
 export type GscQueryRow = {
   query: string;
@@ -228,7 +228,7 @@ export async function getSearchConsoleSnapshot(options?: {
   const creds = readCredentials();
   if (!creds) return emptySnapshot();
 
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.seo.manage");
   if (!options?.forceRefresh) {
     const cached = await readCache(supabase).catch(() => null);
     if (cached && !cached.stale) return { ...cached, configured: true };

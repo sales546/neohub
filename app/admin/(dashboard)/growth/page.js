@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import AdminCopyButton from "@/components/admin/AdminCopyButton";
 import AdminDataTable from "@/components/admin/AdminDataTable";
 import CampaignKitPanel from "@/components/admin/CampaignKitPanel";
@@ -50,7 +50,7 @@ function notice(sp) {
 
 export default async function AdminGrowthPage({ searchParams }) {
   const sp = await searchParams;
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.seo.manage");
   const params = parseListParams(sp);
   const coverage = params.get("coverage");
   const intent = params.get("intent");

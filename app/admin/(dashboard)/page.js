@@ -11,38 +11,45 @@ import { loadGrowthSnapshot } from "@/lib/seo/growth";
 import { formatAdminDate } from "@/lib/admin/formatDate";
 
 export default async function AdminHomePage() {
-  const { supabase } = await requireAdmin();
+  const { supabase, can } = await requireAdmin();
+  const seeLeads = can("crm.lead.read");
+  const seeSeo = can("content.seo.manage");
+  const none = { count: 0, data: [] };
 
+  // Each panel loads only for staff allowed to see it; the SEO loader would otherwise 404.
   const [{ count: newLeads }, { count: totalLeads }, growth, { data: recent }] = await Promise.all([
-    supabase.from("leads").select("*", { count: "exact", head: true }).eq("status", "new").eq("is_spam", false),
-    supabase.from("leads").select("*", { count: "exact", head: true }).eq("is_spam", false),
-    loadGrowthSnapshot(supabase),
-    supabase
-      .from("leads")
-      .select("id, name, phone, type, status, created_at, company")
-      .eq("is_spam", false)
-      .order("created_at", { ascending: false })
-      .limit(8),
+    seeLeads ? supabase.from("leads").select("*", { count: "exact", head: true }).eq("status", "new").eq("is_spam", false) : none,
+    seeLeads ? supabase.from("leads").select("*", { count: "exact", head: true }).eq("is_spam", false) : none,
+    seeSeo ? loadGrowthSnapshot(supabase) : null,
+    seeLeads
+      ? supabase
+          .from("leads")
+          .select("id, name, phone, type, status, created_at, company")
+          .eq("is_spam", false)
+          .order("created_at", { ascending: false })
+          .limit(8)
+      : none,
   ]);
 
-  const { health, move } = growth;
+  const health = growth?.health;
+  const move = growth?.move;
 
   const stats = [
-    { label: "New leads", value: newLeads || 0, hint: `Needs a call · ${totalLeads || 0} in inbox`, accent: true },
-    { label: "Drafts waiting", value: health.drafts, hint: "Unpublished posts" },
-    { label: "Missing meta", value: health.missingMeta, hint: "Published posts to fix" },
-    {
+    seeLeads && { label: "New leads", value: newLeads || 0, hint: `Needs a call · ${totalLeads || 0} in inbox`, accent: true },
+    health && { label: "Drafts waiting", value: health.drafts, hint: "Unpublished posts" },
+    health && { label: "Missing meta", value: health.missingMeta, hint: "Published posts to fix" },
+    health && {
       label: "SEO health",
       value: health.score,
       hint: health.lastPublishedAt ? `Last publish ${formatAdminDate(health.lastPublishedAt)}` : "No published posts",
     },
-  ];
+  ].filter(Boolean);
   const shortcuts = [
-    { href: "/admin/leads", icon: Inbox, title: "Review leads", text: "Update status for tours and contact messages." },
+    seeLeads && { href: "/admin/leads", icon: Inbox, title: "Review leads", text: "Update status for tours and contact messages." },
     { href: "/admin/locations", icon: Building2, title: "Locations", text: "Cities, centres and bookable inventory." },
-    { href: "/admin/blogs", icon: FileText, title: "Edit blogs", text: "Publish SEO posts for Gomti Nagar & Lucknow search." },
-    { href: "/admin/growth", icon: TrendingUp, title: "SEO & keywords", text: "Health score, content gaps, IndexNow, campaign kits." },
-  ];
+    can("content.blog.manage") && { href: "/admin/blogs", icon: FileText, title: "Edit blogs", text: "Publish SEO posts for Gomti Nagar & Lucknow search." },
+    seeSeo && { href: "/admin/growth", icon: TrendingUp, title: "SEO & keywords", text: "Health score, content gaps, IndexNow, campaign kits." },
+  ].filter(Boolean);
 
   return (
     <>
@@ -51,18 +58,23 @@ export default async function AdminHomePage() {
         description="Triage enquiries, then ship the next Gomti Nagar post or campaign kit."
         actions={
           <>
-            <Button asChild>
-              <Link href="/admin/blogs/new">
-                <Plus /> New blog
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/admin/leads">View leads</Link>
-            </Button>
+            {can("content.blog.manage") ? (
+              <Button asChild>
+                <Link href="/admin/blogs/new">
+                  <Plus /> New blog
+                </Link>
+              </Button>
+            ) : null}
+            {seeLeads ? (
+              <Button asChild variant="outline">
+                <Link href="/admin/leads">View leads</Link>
+              </Button>
+            ) : null}
           </>
         }
       />
 
+      {stats.length ? (
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
           <Card key={stat.label} className={stat.accent ? "border-primary/30" : undefined}>
@@ -74,8 +86,9 @@ export default async function AdminHomePage() {
           </Card>
         ))}
       </div>
+      ) : null}
 
-      <TodaysMoveCard move={move} />
+      {seeSeo ? <TodaysMoveCard move={move} /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {shortcuts.map((item) => (
@@ -91,6 +104,7 @@ export default async function AdminHomePage() {
         ))}
       </div>
 
+      {seeLeads ? (
       <Card>
         <CardHeader>
           <CardTitle>Recent leads</CardTitle>
@@ -134,6 +148,7 @@ export default async function AdminHomePage() {
           )}
         </CardContent>
       </Card>
+      ) : null}
     </>
   );
 }

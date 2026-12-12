@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 
 export async function saveTestimonial(formData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.testimonial.manage");
   const id = formData.get("id");
   const payload = {
     name: String(formData.get("name") || "").trim(),
@@ -29,7 +29,7 @@ export async function saveTestimonial(formData) {
 }
 
 export async function deleteTestimonial(formData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.testimonial.manage");
   const id = formData.get("id");
   if (!id) return;
   await supabase.from("testimonials").delete().eq("id", id);

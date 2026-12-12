@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { deleteTestimonial, saveTestimonial } from "./actions";
 import AdminDataTable from "@/components/admin/AdminDataTable";
 import { PAGE_SIZE, ilikeOr, parseListParams } from "@/lib/admin/listParams";
@@ -26,7 +26,7 @@ const FILTERS = [
 
 export default async function AdminTestimonialsPage({ searchParams }) {
   const sp = await searchParams;
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.testimonial.manage");
   const params = parseListParams(sp, {
     defaultSort: "sort_order",
     defaultDir: "asc",

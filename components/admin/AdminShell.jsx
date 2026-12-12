@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronsUpDown, ExternalLink, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { ADMIN_NAV_GROUPS, headerMeta } from "@/components/admin/adminNav";
+import { ADMIN_NAV_GROUPS, allowed, headerMeta } from "@/components/admin/adminNav";
 import AdminCommandMenu from "@/components/admin/AdminCommandMenu";
 import ScopeSwitcher from "@/components/admin/ScopeSwitcher";
 import ThemeToggle from "@/components/admin/ThemeToggle";
@@ -59,7 +59,7 @@ function navActive(pathname, item) {
   return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export default function AdminShell({ email, role, scope, cities, centres, children }) {
+export default function AdminShell({ email, role, permissions = [], scope, cities, centres, children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
@@ -83,7 +83,9 @@ export default function AdminShell({ email, role, scope, cities, centres, childr
           <ScopeSwitcher scope={scope} cities={cities} centres={centres} />
         </SidebarHeader>
         <SidebarContent>
-          {ADMIN_NAV_GROUPS.map((group) => (
+          {ADMIN_NAV_GROUPS.map((group) => ({ ...group, items: allowed(group.items, permissions) }))
+            .filter((group) => group.items.length)
+            .map((group) => (
             <SidebarGroup key={group.id}>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarMenu>
@@ -153,7 +155,7 @@ export default function AdminShell({ email, role, scope, cities, centres, childr
             </BreadcrumbList>
           </Breadcrumb>
           <div className="ml-auto flex items-center gap-2">
-            <AdminCommandMenu />
+            <AdminCommandMenu permissions={permissions} />
             <ThemeToggle />
           </div>
         </header>

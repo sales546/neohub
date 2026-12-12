@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { BASE_URL } from "@/lib/seo/metadata";
 import { submitIndexNow } from "@/lib/seo/indexnow";
 import { indexNowTargets } from "@/lib/seo/growth";
 import { getSearchConsoleSnapshot, isSearchConsoleConfigured } from "@/lib/seo/searchConsole";
 
 export async function pingIndexNow() {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requirePermission("content.seo.manage");
   const { data: posts } = await supabase
     .from("blog_post")
     .select("slug, status")
@@ -23,7 +23,7 @@ export async function pingIndexNow() {
 }
 
 export async function refreshSearchData() {
-  await requireAdmin();
+  await requirePermission("content.seo.manage");
   if (!isSearchConsoleConfigured()) {
     redirect("/admin/growth");
   }

@@ -4,6 +4,11 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { validateAdminLogin } from "@/lib/formValidation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function AdminLoginForm() {
   const router = useRouter();
@@ -60,59 +65,69 @@ export default function AdminLoginForm() {
   }
 
   return (
-    <div className="nh-login">
-      <form className="nh-login-card" onSubmit={onSubmit} noValidate>
-        <img src="/assets/logo_67f6779b.png" alt="NeoHub" width={120} height={28} style={{ height: 28, width: "auto", marginBottom: 18 }} />
-        <h1>Admin sign in</h1>
-        <p>Leads, blogs, testimonials, and SEO growth for neohubspaces.in</p>
-        {error ? <div className="nh-error" role="alert">{error}</div> : null}
-        <div className="nh-field">
-          <label htmlFor="admin-email">Email</label>
-          <input
-            id="admin-email"
-            type="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: "" }));
-            }}
-            autoComplete="username"
-            maxLength={160}
-            aria-invalid={Boolean(fieldErrors.email)}
-            aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
-          />
-          {fieldErrors.email ? (
-            <span id="admin-email-error" className="neo-field-error">{fieldErrors.email}</span>
-          ) : null}
-        </div>
-        <div className="nh-field">
-          <label htmlFor="admin-password">Password</label>
-          <input
-            id="admin-password"
-            type="password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: "" }));
-            }}
-            autoComplete="current-password"
-            minLength={8}
-            aria-invalid={Boolean(fieldErrors.password)}
-            aria-describedby={fieldErrors.password ? "admin-password-error" : undefined}
-          />
-          {fieldErrors.password ? (
-            <span id="admin-password-error" className="neo-field-error">{fieldErrors.password}</span>
-          ) : null}
-        </div>
-        <button
-          className="nh-btn nh-btn-primary"
-          type="submit"
-          disabled={loading}
-          style={{ width: "100%", justifyContent: "center" }}
-        >
-          {loading ? "Signing in..." : "Enter dashboard"}
-        </button>
-      </form>
+    <div className="flex min-h-svh items-center justify-center bg-muted/40 p-6">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <img src="/assets/logo_67f6779b.png" alt="NeoHub" width={120} height={28} className="mb-2 h-7 w-auto dark:hidden" />
+          <img src="/assets/footer-logo_707a880a.png" alt="NeoHub" width={120} height={28} className="mb-2 hidden h-7 w-auto dark:block" />
+          <CardTitle className="text-xl">Admin sign in</CardTitle>
+          <CardDescription>Leads, locations, blogs and SEO for neohubspaces.in</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="grid gap-4" onSubmit={onSubmit} noValidate>
+            {error ? (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            ) : null}
+            <div className="grid gap-2">
+              <Label htmlFor="admin-email">Email</Label>
+              <Input
+                id="admin-email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: "" }));
+                }}
+                autoComplete="username"
+                maxLength={160}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
+              />
+              {fieldErrors.email ? (
+                <p id="admin-email-error" className="text-sm text-destructive">
+                  {fieldErrors.email}
+                </p>
+              ) : null}
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="admin-password">Password</Label>
+              <Input
+                id="admin-password"
+                type="password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: "" }));
+                }}
+                autoComplete="current-password"
+                minLength={8}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? "admin-password-error" : undefined}
+              />
+              {fieldErrors.password ? (
+                <p id="admin-password-error" className="text-sm text-destructive">
+                  {fieldErrors.password}
+                </p>
+              ) : null}
+            </div>
+            <Button type="submit" disabled={loading} className="w-full">
+              {loading ? "Signing in…" : "Enter dashboard"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

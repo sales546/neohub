@@ -6,11 +6,6 @@ import Footer from "@/components/Footer";
 
 export default function SiteChrome({ children }) {
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith("/admin");
-
-  if (isAdmin) {
-    return <main id="main-content">{children}</main>;
-  }
 
   return (
     <>

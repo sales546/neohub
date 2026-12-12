@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { IconBlogs, IconGrowth, IconLeads, IconPlus, IconQuotes } from "@/components/admin/AdminIcons";
+import { Building2, FileText, Inbox, Plus, TrendingUp } from "lucide-react";
+import PageHeader from "@/components/admin/PageHeader";
+import StatusBadge from "@/components/admin/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import TodaysMoveCard from "@/components/admin/TodaysMoveCard";
 import { loadGrowthSnapshot } from "@/lib/seo/growth";
 import { formatAdminDate } from "@/lib/admin/formatDate";
@@ -22,118 +27,113 @@ export default async function AdminHomePage() {
 
   const { health, move } = growth;
 
+  const stats = [
+    { label: "New leads", value: newLeads || 0, hint: `Needs a call · ${totalLeads || 0} in inbox`, accent: true },
+    { label: "Drafts waiting", value: health.drafts, hint: "Unpublished posts" },
+    { label: "Missing meta", value: health.missingMeta, hint: "Published posts to fix" },
+    {
+      label: "SEO health",
+      value: health.score,
+      hint: health.lastPublishedAt ? `Last publish ${formatAdminDate(health.lastPublishedAt)}` : "No published posts",
+    },
+  ];
+  const shortcuts = [
+    { href: "/admin/leads", icon: Inbox, title: "Review leads", text: "Update status for tours and contact messages." },
+    { href: "/admin/locations", icon: Building2, title: "Locations", text: "Cities, centres and bookable inventory." },
+    { href: "/admin/blogs", icon: FileText, title: "Edit blogs", text: "Publish SEO posts for Gomti Nagar & Lucknow search." },
+    { href: "/admin/growth", icon: TrendingUp, title: "SEO & keywords", text: "Health score, content gaps, IndexNow, campaign kits." },
+  ];
+
   return (
     <>
-      <div className="nh-admin-topbar">
-        <div>
-          <h1>Overview</h1>
-          <p>Triage enquiries, then ship the next Gomti Nagar post or campaign kit.</p>
-        </div>
-        <div className="nh-actions">
-          <Link className="nh-btn nh-btn-primary" href="/admin/blogs/new">
-            <IconPlus /> New blog
-          </Link>
-          <Link className="nh-btn nh-btn-secondary" href="/admin/leads">
-            View leads
-          </Link>
-        </div>
+      <PageHeader
+        title="Overview"
+        description="Triage enquiries, then ship the next Gomti Nagar post or campaign kit."
+        actions={
+          <>
+            <Button asChild>
+              <Link href="/admin/blogs/new">
+                <Plus /> New blog
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/admin/leads">View leads</Link>
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <Card key={stat.label} className={stat.accent ? "border-primary/30" : undefined}>
+            <CardHeader>
+              <CardDescription>{stat.label}</CardDescription>
+              <CardTitle className={`text-3xl tabular-nums ${stat.accent ? "text-primary" : ""}`}>{stat.value}</CardTitle>
+            </CardHeader>
+            <CardFooter className="text-sm text-muted-foreground">{stat.hint}</CardFooter>
+          </Card>
+        ))}
       </div>
 
       <TodaysMoveCard move={move} />
 
-      <div className="nh-admin-grid nh-admin-grid--overview">
-        <div className="nh-stat-card nh-stat-card--accent">
-          <span>New leads</span>
-          <strong>{newLeads || 0}</strong>
-          <p className="nh-stat-hint">Needs a call · {totalLeads || 0} in inbox</p>
-        </div>
-        <div className="nh-stat-card">
-          <span>Drafts waiting</span>
-          <strong>{health.drafts}</strong>
-          <p className="nh-stat-hint">Unpublished posts</p>
-        </div>
-        <div className="nh-stat-card">
-          <span>Missing meta</span>
-          <strong>{health.missingMeta}</strong>
-          <p className="nh-stat-hint">Published posts to fix</p>
-        </div>
-        <div className="nh-stat-card">
-          <span>SEO health</span>
-          <strong>{health.score}</strong>
-          <p className="nh-stat-hint">
-            {health.lastPublishedAt ? `Last publish ${formatAdminDate(health.lastPublishedAt)}` : "No published posts"}
-          </p>
-        </div>
-      </div>
-
-      <div className="nh-quick-grid nh-quick-grid--four">
-        <Link className="nh-quick-card" href="/admin/leads">
-          <IconLeads />
-          <strong>Review leads</strong>
-          <span>Update status for tours and contact messages.</span>
-          <em>Open inbox →</em>
-        </Link>
-        <Link className="nh-quick-card" href="/admin/blogs">
-          <IconBlogs />
-          <strong>Edit blogs</strong>
-          <span>Publish SEO posts for Gomti Nagar & Lucknow search.</span>
-          <em>Manage posts →</em>
-        </Link>
-        <Link className="nh-quick-card" href="/admin/growth">
-          <IconGrowth />
-          <strong>SEO & keywords</strong>
-          <span>Health score, content gaps, IndexNow, campaign kits.</span>
-          <em>Open growth →</em>
-        </Link>
-        <Link className="nh-quick-card" href="/admin/testimonials">
-          <IconQuotes />
-          <strong>Testimonials</strong>
-          <span>Keep homepage social proof accurate and published.</span>
-          <em>Edit quotes →</em>
-        </Link>
-      </div>
-
-      <div className="nh-card">
-        <div className="nh-card-head">
-          <h2>Recent leads</h2>
-          <Link className="nh-btn nh-btn-secondary nh-btn-compact" href="/admin/leads">
-            All leads
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {shortcuts.map((item) => (
+          <Link key={item.href} href={item.href} className="group">
+            <Card className="h-full transition-colors group-hover:border-primary/40">
+              <CardHeader>
+                <item.icon className="size-5 text-primary" />
+                <CardTitle className="text-base">{item.title}</CardTitle>
+                <CardDescription>{item.text}</CardDescription>
+              </CardHeader>
+            </Card>
           </Link>
-        </div>
-        {!recent?.length ? (
-          <p className="nh-empty">No leads yet. Tour and contact forms will appear here.</p>
-        ) : (
-          <div className="nh-table-wrap">
-            <table className="nh-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Phone</th>
-                  <th>Type</th>
-                  <th>Status</th>
-                  <th>When</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recent.map((lead) => (
-                  <tr key={lead.id}>
-                    <td>
-                      <strong>{lead.name}</strong>
-                      {lead.company ? <div className="nh-cell-muted">{lead.company}</div> : null}
-                    </td>
-                    <td>{lead.phone}</td>
-                    <td>{lead.type}</td>
-                    <td>
-                      <span className={`nh-badge is-${lead.status}`}>{lead.status}</span>
-                    </td>
-                    <td className="nh-num">{formatAdminDate(lead.created_at)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        ))}
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent leads</CardTitle>
+          <CardAction>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/leads">All leads</Link>
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          {!recent?.length ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">No leads yet. Tour and contact forms will appear here.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">When</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recent.map((lead) => (
+                  <TableRow key={lead.id}>
+                    <TableCell>
+                      <div className="font-medium">{lead.name}</div>
+                      {lead.company ? <div className="text-xs text-muted-foreground">{lead.company}</div> : null}
+                    </TableCell>
+                    <TableCell>{lead.phone}</TableCell>
+                    <TableCell className="capitalize">{lead.type}</TableCell>
+                    <TableCell>
+                      <StatusBadge status={lead.status} />
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{formatAdminDate(lead.created_at)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </>
   );
 }

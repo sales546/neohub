@@ -1,27 +1,24 @@
-import { Outfit } from "next/font/google";
-import AdminBodyClass from "@/components/admin/AdminBodyClass";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { constructMetadata } from "@/lib/seo/metadata";
-import "./admin.css";
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+import "./globals.css";
 
 export const metadata = constructMetadata({
   title: "NeoHub Admin",
-  description: "Private NeoHub content and leads console.",
+  description: "Private NeoHub operations console.",
   canonical: "/admin",
   absoluteTitle: true,
   noIndex: true,
 });
 
+// Runs before paint so a saved dark theme never flashes light.
+const themeScript = `try{var t=localStorage.getItem('nh-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+
+// The admin loads only its own Tailwind/shadcn CSS; the public site's legacy CSS lives in app/(site).
 export default function AdminLayout({ children }) {
   return (
-    <div className={`nh-admin-root ${outfit.className}`}>
-      <AdminBodyClass />
-      {children}
-    </div>
+    <>
+      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      <TooltipProvider>{children}</TooltipProvider>
+    </>
   );
 }

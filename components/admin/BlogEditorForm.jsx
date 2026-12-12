@@ -1,5 +1,22 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+
+function Field({ id, label, children }) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+    </div>
+  );
+}
+
 export default function BlogEditorForm({ action, post, defaults }) {
   const values = {
     title: post?.title || defaults?.title || "",
@@ -15,59 +32,76 @@ export default function BlogEditorForm({ action, post, defaults }) {
   };
 
   return (
-    <form action={action} className="nh-card nh-stack">
+    <form action={action} className="grid gap-6 xl:grid-cols-[1fr_22rem]">
       {post?.id ? <input type="hidden" name="id" value={post.id} /> : null}
-      {defaults?.focus_keyword ? (
-        <p className="nh-flash nh-flash--quiet">
-          Prefilling from keyword “{defaults.focus_keyword}”. Edit the outline, then save as draft.
-        </p>
-      ) : null}
-      <div className="nh-field">
-        <label htmlFor="title">Title</label>
-        <input id="title" name="title" defaultValue={values.title} required />
+
+      <Card>
+        <CardContent className="grid gap-4">
+          {defaults?.focus_keyword ? (
+            <Alert>
+              <AlertDescription>
+                Prefilling from keyword “{defaults.focus_keyword}”. Edit the outline, then save as draft.
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          <Field id="title" label="Title">
+            <Input id="title" name="title" defaultValue={values.title} required />
+          </Field>
+          <Field id="slug" label="Slug">
+            <Input id="slug" name="slug" defaultValue={values.slug} placeholder="auto-from-title-if-empty" />
+          </Field>
+          <Field id="excerpt" label="Excerpt">
+            <Textarea id="excerpt" name="excerpt" defaultValue={values.excerpt} />
+          </Field>
+          <Field id="body_html" label="Body HTML">
+            <Textarea id="body_html" name="body_html" defaultValue={values.body_html} required className="min-h-96 font-mono text-xs" />
+          </Field>
+        </CardContent>
+      </Card>
+
+      <div className="grid h-fit gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Publishing</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <Field id="status" label="Status">
+              <Select name="status" defaultValue={values.status}>
+                <SelectTrigger id="status" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="draft">Draft</SelectItem>
+                  <SelectItem value="published">Published</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field id="author" label="Author">
+              <Input id="author" name="author" defaultValue={values.author} />
+            </Field>
+            <Field id="cover_image_url" label="Cover image URL">
+              <Input id="cover_image_url" name="cover_image_url" defaultValue={values.cover_image_url} />
+            </Field>
+            <Button type="submit">Save post</Button>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Search</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <Field id="focus_keyword" label="Focus keyword">
+              <Input id="focus_keyword" name="focus_keyword" defaultValue={values.focus_keyword} />
+            </Field>
+            <Field id="meta_title" label="Meta title">
+              <Input id="meta_title" name="meta_title" defaultValue={values.meta_title} />
+            </Field>
+            <Field id="meta_description" label="Meta description">
+              <Textarea id="meta_description" name="meta_description" defaultValue={values.meta_description} />
+            </Field>
+          </CardContent>
+        </Card>
       </div>
-      <div className="nh-field">
-        <label htmlFor="slug">Slug</label>
-        <input id="slug" name="slug" defaultValue={values.slug} placeholder="auto-from-title-if-empty" />
-      </div>
-      <div className="nh-field">
-        <label htmlFor="excerpt">Excerpt</label>
-        <textarea id="excerpt" name="excerpt" defaultValue={values.excerpt} />
-      </div>
-      <div className="nh-field">
-        <label htmlFor="body_html">Body HTML</label>
-        <textarea id="body_html" name="body_html" defaultValue={values.body_html} required style={{ minHeight: 280 }} />
-      </div>
-      <div className="nh-field">
-        <label htmlFor="cover_image_url">Cover image URL</label>
-        <input id="cover_image_url" name="cover_image_url" defaultValue={values.cover_image_url} />
-      </div>
-      <div className="nh-field">
-        <label htmlFor="author">Author</label>
-        <input id="author" name="author" defaultValue={values.author} />
-      </div>
-      <div className="nh-field">
-        <label htmlFor="status">Status</label>
-        <select id="status" name="status" defaultValue={values.status}>
-          <option value="draft">draft</option>
-          <option value="published">published</option>
-        </select>
-      </div>
-      <div className="nh-field">
-        <label htmlFor="meta_title">Meta title</label>
-        <input id="meta_title" name="meta_title" defaultValue={values.meta_title} />
-      </div>
-      <div className="nh-field">
-        <label htmlFor="meta_description">Meta description</label>
-        <textarea id="meta_description" name="meta_description" defaultValue={values.meta_description} />
-      </div>
-      <div className="nh-field">
-        <label htmlFor="focus_keyword">Focus keyword</label>
-        <input id="focus_keyword" name="focus_keyword" defaultValue={values.focus_keyword} />
-      </div>
-      <button className="nh-btn nh-btn-primary" type="submit">
-        Save post
-      </button>
     </form>
   );
 }

@@ -5,6 +5,11 @@ import AdminDataTable from "@/components/admin/AdminDataTable";
 import AdminSortHeader from "@/components/admin/AdminSortHeader";
 import { PAGE_SIZE, ilikeOr, parseListParams } from "@/lib/admin/listParams";
 import { formatAdminDate } from "@/lib/admin/formatDate";
+import { Plus } from "lucide-react";
+import PageHeader from "@/components/admin/PageHeader";
+import StatusBadge from "@/components/admin/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const FILTERS = [
   {
@@ -48,15 +53,17 @@ export default async function AdminBlogsPage({ searchParams }) {
 
   return (
     <>
-      <div className="nh-admin-topbar">
-        <div>
-          <h1>Blogs</h1>
-          <p>Create and publish SEO-ready articles for Lucknow search.</p>
-        </div>
-        <Link className="nh-btn nh-btn-primary" href="/admin/blogs/new">
-          New post
-        </Link>
-      </div>
+      <PageHeader
+        title="Blogs"
+        description="Create and publish SEO-ready articles for Lucknow search."
+        actions={
+          <Button asChild>
+            <Link href="/admin/blogs/new">
+              <Plus /> New post
+            </Link>
+          </Button>
+        }
+      />
 
       <AdminDataTable
         searchPlaceholder="Search title, slug, focus keyword"
@@ -68,82 +75,56 @@ export default async function AdminBlogsPage({ searchParams }) {
         empty="No blog posts yet."
         filtered={Boolean(params.q || status)}
       >
-        <table className="nh-table">
-          <thead>
-            <tr>
-              <AdminSortHeader
-                label="Title"
-                column="title"
-                currentSort={params.sort}
-                currentDir={params.dir}
-                basePath="/admin/blogs"
-                current={current}
-              />
-              <AdminSortHeader
-                label="Status"
-                column="status"
-                currentSort={params.sort}
-                currentDir={params.dir}
-                basePath="/admin/blogs"
-                current={current}
-              />
-              <AdminSortHeader
-                label="Updated"
-                column="updated_at"
-                currentSort={params.sort}
-                currentDir={params.dir}
-                basePath="/admin/blogs"
-                current={current}
-              />
-              <th />
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <AdminSortHeader label="Title" column="title" currentSort={params.sort} currentDir={params.dir} basePath="/admin/blogs" current={current} />
+              <AdminSortHeader label="Status" column="status" currentSort={params.sort} currentDir={params.dir} basePath="/admin/blogs" current={current} />
+              <AdminSortHeader label="Updated" column="updated_at" currentSort={params.sort} currentDir={params.dir} basePath="/admin/blogs" current={current} />
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {(posts || []).map((post) => (
-              <tr key={post.id}>
-                <td>
-                  <strong>{post.title}</strong>
-                  <div className="nh-cell-muted">/blog/{post.slug}</div>
+              <TableRow key={post.id}>
+                <TableCell className="max-w-md whitespace-normal">
+                  <div className="font-medium">{post.title}</div>
+                  <div className="text-xs text-muted-foreground">/blog/{post.slug}</div>
                   {post.focus_keyword ? (
-                    <div className="nh-cell-muted">{post.focus_keyword}</div>
+                    <div className="text-xs text-muted-foreground">{post.focus_keyword}</div>
                   ) : (
-                    <div className="nh-cell-danger">No focus keyword</div>
+                    <div className="text-xs text-destructive">No focus keyword</div>
                   )}
-                </td>
-                <td>
-                  <span className={`nh-badge ${post.status === "published" ? "is-published" : "is-draft"}`}>
-                    {post.status}
-                  </span>
+                </TableCell>
+                <TableCell>
+                  <StatusBadge status={post.status} />
                   {!post.meta_title || !post.meta_description ? (
-                    <div className="nh-cell-muted">Meta incomplete</div>
+                    <div className="mt-1 text-xs text-muted-foreground">Meta incomplete</div>
                   ) : null}
-                </td>
-                <td className="nh-num">{formatAdminDate(post.updated_at)}</td>
-                <td>
-                  <div className="nh-actions">
-                    <Link className="nh-btn nh-btn-secondary nh-btn-compact" href={`/admin/blogs/${post.id}`}>
-                      Edit
-                    </Link>
-                    <a
-                      className="nh-btn nh-btn-secondary nh-btn-compact"
-                      href={`/blog/${post.slug}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      View
-                    </a>
+                </TableCell>
+                <TableCell className="tabular-nums">{formatAdminDate(post.updated_at)}</TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/admin/blogs/${post.id}`}>Edit</Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm">
+                      <a href={`/blog/${post.slug}`} target="_blank" rel="noreferrer">
+                        View
+                      </a>
+                    </Button>
                     <form action={softDeleteBlogPost}>
                       <input type="hidden" name="id" value={post.id} />
-                      <button className="nh-btn nh-btn-danger nh-btn-compact" type="submit">
+                      <Button type="submit" variant="destructive" size="sm">
                         Delete
-                      </button>
+                      </Button>
                     </form>
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </AdminDataTable>
     </>
   );

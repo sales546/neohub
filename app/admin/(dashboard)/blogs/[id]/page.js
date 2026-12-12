@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import BlogEditorForm from "@/components/admin/BlogEditorForm";
+import PageHeader from "@/components/admin/PageHeader";
 import { requireAdmin } from "@/lib/admin";
 import { saveBlogPost } from "../actions";
 
@@ -17,12 +18,7 @@ export default async function EditBlogPage({ params }) {
 
   return (
     <>
-      <div className="nh-admin-topbar">
-        <div>
-          <h1>Edit post</h1>
-          <p>{post.title}</p>
-        </div>
-      </div>
+      <PageHeader title="Edit post" description={post.title} />
       <BlogEditorForm action={saveBlogPost} post={post} />
     </>
   );

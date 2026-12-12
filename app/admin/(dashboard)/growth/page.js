@@ -10,6 +10,13 @@ import { buildCampaignKit } from "@/lib/seo/campaignKit";
 import { loadGrowthSnapshot } from "@/lib/seo/growth";
 import { kitHref, writeBlogHref } from "@/lib/seo/keywordPlaybook";
 import { pingIndexNow, refreshSearchData } from "./actions";
+import PageHeader from "@/components/admin/PageHeader";
+import StatusBadge from "@/components/admin/StatusBadge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const FILTERS = [
   {
@@ -83,160 +90,172 @@ export default async function AdminGrowthPage({ searchParams }) {
 
   return (
     <>
-      <div className="nh-admin-topbar">
-        <div>
-          <h1>SEO & keywords</h1>
-          <p>First-party health plus a Lucknow coworking playbook. Live rankings appear after Search Console is connected.</p>
-        </div>
-        <div className="nh-actions">
-          <form action={pingIndexNow}>
-            <button className="nh-btn nh-btn-primary" type="submit">
-              Ping IndexNow
-            </button>
-          </form>
-          {search.configured ? (
-            <form action={refreshSearchData}>
-              <button className="nh-btn nh-btn-secondary" type="submit">
-                Refresh search data
-              </button>
+      <PageHeader
+        title="SEO & keywords"
+        description="First-party health plus a Lucknow coworking playbook. Live rankings appear after Search Console is connected."
+        actions={
+          <>
+            <form action={pingIndexNow}>
+              <Button type="submit">Ping IndexNow</Button>
             </form>
-          ) : null}
-        </div>
-      </div>
+            {search.configured ? (
+              <form action={refreshSearchData}>
+                <Button type="submit" variant="outline">
+                  Refresh search data
+                </Button>
+              </form>
+            ) : null}
+          </>
+        }
+      />
 
-      {message ? <p className="nh-flash">{message}</p> : null}
+      {message ? (
+        <Alert>
+          <AlertDescription>{message}</AlertDescription>
+        </Alert>
+      ) : null}
 
       <TodaysMoveCard move={move} />
 
       {kit ? <CampaignKitPanel kit={kit} /> : null}
 
-      <div className="nh-growth-metrics">
-        <div className="nh-stat-card nh-stat-card--accent">
-          <span>Health score</span>
-          <strong>{health.score}</strong>
-          <p className="nh-stat-hint">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_2fr]">
+        <Card className="border-primary/30">
+          <CardHeader>
+            <CardDescription>Health score</CardDescription>
+            <CardTitle className="text-3xl tabular-nums text-primary">{health.score}</CardTitle>
+          </CardHeader>
+          <CardFooter className="text-sm text-muted-foreground">
             {health.issues.length} {health.issues.length === 1 ? "issue" : "issues"} · {health.published} live posts
-          </p>
-        </div>
-        <div className="nh-stat-card">
-          <span>Keyword gaps</span>
-          <strong>{playbook.filter((row) => row.coverage === "gap").length}</strong>
-          <p className="nh-stat-hint">No published post yet</p>
-        </div>
-        <div className="nh-gsc-card">
+          </CardFooter>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Keyword gaps</CardDescription>
+            <CardTitle className="text-3xl tabular-nums">{playbook.filter((row) => row.coverage === "gap").length}</CardTitle>
+          </CardHeader>
+          <CardFooter className="text-sm text-muted-foreground">No published post yet</CardFooter>
+        </Card>
+        <Card className="md:col-span-2 xl:col-span-1">
           {search.configured && search.totals ? (
             <>
-              <p className="nh-move-kicker">Search Console · 28 days</p>
-              <div className="nh-gsc-nums">
-                <div>
-                  <span>Clicks</span>
-                  <strong>{Math.round(search.totals.clicks)}</strong>
-                </div>
-                <div>
-                  <span>Impressions</span>
-                  <strong>{Math.round(search.totals.impressions)}</strong>
-                </div>
-                <div>
-                  <span>CTR</span>
-                  <strong>{(search.totals.ctr * 100).toFixed(1)}%</strong>
-                </div>
-                <div>
-                  <span>Avg position</span>
-                  <strong>{search.totals.position.toFixed(1)}</strong>
-                </div>
-              </div>
-              <p className="nh-stat-hint">
+              <CardHeader>
+                <CardDescription>Search Console · 28 days</CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {[
+                  ["Clicks", Math.round(search.totals.clicks)],
+                  ["Impressions", Math.round(search.totals.impressions)],
+                  ["CTR", `${(search.totals.ctr * 100).toFixed(1)}%`],
+                  ["Avg position", search.totals.position.toFixed(1)],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <div className="text-xs text-muted-foreground">{label}</div>
+                    <div className="text-xl font-semibold tabular-nums">{value}</div>
+                  </div>
+                ))}
+              </CardContent>
+              <CardFooter className="text-xs text-muted-foreground">
                 {search.fetchedAt ? `Fetched ${formatAdminDate(search.fetchedAt)}` : ""}
                 {search.stale ? " · cached / stale" : ""}
                 {search.error ? ` · ${search.error}` : ""}
-              </p>
+              </CardFooter>
             </>
           ) : (
-            <>
-              <p className="nh-move-kicker">Search Console</p>
-              <h2>Live search data appears after Search Console is connected.</h2>
-              <p>
-                Add <code>GSC_PROPERTY</code> and <code>GSC_SERVICE_ACCOUNT_JSON</code>, then invite the service
-                account on the neohubspaces.in property. Until then, use health issues and keyword gaps below.
-              </p>
-            </>
+            <CardHeader>
+              <CardDescription>Search Console</CardDescription>
+              <CardTitle className="text-base">Live search data appears after Search Console is connected.</CardTitle>
+              <CardDescription>
+                Add <code>GSC_PROPERTY</code> and <code>GSC_SERVICE_ACCOUNT_JSON</code>, then invite the service account on the
+                neohubspaces.in property. Until then, use health issues and keyword gaps below.
+              </CardDescription>
+            </CardHeader>
           )}
-        </div>
+        </Card>
       </div>
 
-      <div className="nh-boost">
-        <article className="nh-boost-card">
-          <h3>Fix the worst issue</h3>
-          <p>{worst ? `${worst.title} — ${worst.detail}` : "No blocking SEO issues."}</p>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Fix the worst issue</CardTitle>
+            <CardDescription>{worst ? `${worst.title} — ${worst.detail}` : "No blocking SEO issues."}</CardDescription>
+          </CardHeader>
           {worst ? (
-            <Link className="nh-btn nh-btn-secondary nh-btn-compact" href={worst.href}>
-              Open post
-            </Link>
+            <CardFooter>
+              <Button asChild variant="outline" size="sm">
+                <Link href={worst.href}>Open post</Link>
+              </Button>
+            </CardFooter>
           ) : null}
-        </article>
-        <article className="nh-boost-card">
-          <h3>Ship the highest gap</h3>
-          <p>{topGap ? topGap.reason : "Playbook is covered."}</p>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Ship the highest gap</CardTitle>
+            <CardDescription>{topGap ? topGap.reason : "Playbook is covered."}</CardDescription>
+          </CardHeader>
           {topGap ? (
-            <Link className="nh-btn nh-btn-secondary nh-btn-compact" href={writeBlogHref(topGap)}>
-              Write “{topGap.suggestedTitle}”
-            </Link>
+            <CardFooter>
+              <Button asChild variant="outline" size="sm" className="h-auto whitespace-normal py-1.5 text-left">
+                <Link href={writeBlogHref(topGap)}>Write “{topGap.suggestedTitle}”</Link>
+              </Button>
+            </CardFooter>
           ) : null}
-        </article>
-        <article className="nh-boost-card">
-          <h3>Why this ranks locally</h3>
-          <p>Three lines you can paste into a brief or Slack.</p>
-          <AdminCopyButton text={whyNote} label="Copy note" />
-        </article>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Why this ranks locally</CardTitle>
+            <CardDescription>Three lines you can paste into a brief or Slack.</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <AdminCopyButton text={whyNote} label="Copy note" />
+          </CardFooter>
+        </Card>
       </div>
 
-      <div className="nh-card">
-        <div className="nh-card-head">
-          <h2>SEO issues</h2>
-          <span className="nh-cell-muted">{health.issues.length} to review</span>
-        </div>
-        {!health.issues.length ? (
-          <p className="nh-empty">No on-page issues on published or draft posts.</p>
-        ) : (
-          <div className="nh-table-wrap">
-            <table className="nh-table">
-              <thead>
-                <tr>
-                  <th>Severity</th>
-                  <th>Item</th>
-                  <th>Detail</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
+      <Card>
+        <CardHeader>
+          <CardTitle>SEO issues</CardTitle>
+          <CardDescription>{health.issues.length} to review</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {!health.issues.length ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">No on-page issues on published or draft posts.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Severity</TableHead>
+                  <TableHead>Item</TableHead>
+                  <TableHead>Detail</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {health.issues.slice(0, 12).map((issue) => (
-                  <tr key={issue.id}>
-                    <td>
-                      <span className={`nh-badge is-${issue.severity}`}>{issue.severity}</span>
-                    </td>
-                    <td>
-                      <strong>{issue.title}</strong>
-                    </td>
-                    <td>{issue.detail}</td>
-                    <td>
-                      <Link className="nh-btn nh-btn-secondary nh-btn-compact" href={issue.href}>
-                        Fix
-                      </Link>
-                    </td>
-                  </tr>
+                  <TableRow key={issue.id}>
+                    <TableCell>
+                      <StatusBadge status={issue.severity} />
+                    </TableCell>
+                    <TableCell className="font-medium">{issue.title}</TableCell>
+                    <TableCell className="max-w-md whitespace-normal text-muted-foreground">{issue.detail}</TableCell>
+                    <TableCell className="text-right">
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={issue.href}>Fix</Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
-      <div className="nh-admin-topbar nh-admin-topbar--tight">
-        <div>
-          <h2 className="nh-section-title">Keyword playbook</h2>
-          <p>Covered vs gap against NeoHub landings and focus keywords. Write a post or open a campaign kit.</p>
-        </div>
-      </div>
+      <PageHeader
+        as="h2"
+        title="Keyword playbook"
+        description="Covered vs gap against NeoHub landings and focus keywords. Write a post or open a campaign kit."
+      />
 
       <AdminDataTable
         searchPlaceholder="Search keywords"
@@ -249,73 +268,77 @@ export default async function AdminGrowthPage({ searchParams }) {
         empty="No keywords in the playbook."
         filtered={Boolean(params.q || coverage || intent)}
       >
-        <table className="nh-table">
-          <thead>
-            <tr>
-              <th>Keyword</th>
-              <th>Intent</th>
-              <th>Coverage</th>
-              <th>Search</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Keyword</TableHead>
+              <TableHead>Intent</TableHead>
+              <TableHead>Coverage</TableHead>
+              <TableHead>Search</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {slice.map((row) => (
-              <tr key={row.keyword}>
-                <td>
-                  <strong>{row.keyword}</strong>
-                  <div className="nh-cell-muted">{row.reason}</div>
-                </td>
-                <td>
-                  <span className="nh-badge">{row.intent}</span>
-                </td>
-                <td>
-                  <span className={`nh-badge is-${row.coverage}`}>{row.coverage}</span>
+              <TableRow key={row.keyword}>
+                <TableCell className="max-w-sm whitespace-normal">
+                  <div className="font-medium">{row.keyword}</div>
+                  <div className="text-xs text-muted-foreground">{row.reason}</div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline" className="capitalize">
+                    {row.intent}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <StatusBadge status={row.coverage} />
                   {row.landingHref ? (
-                    <div>
-                      <a className="nh-inline-link" href={row.landingHref} target="_blank" rel="noreferrer">
+                    <div className="mt-1 text-xs">
+                      <a className="text-primary underline-offset-4 hover:underline" href={row.landingHref} target="_blank" rel="noreferrer">
                         {row.landingLabel || row.landingHref}
                       </a>
                     </div>
                   ) : null}
-                </td>
-                <td className="nh-num">
+                </TableCell>
+                <TableCell className="tabular-nums">
                   {row.gsc ? (
                     <>
                       {row.gsc.impressions} imp
-                      <div className="nh-cell-muted">
+                      <div className="text-xs text-muted-foreground">
                         {(row.gsc.ctr * 100).toFixed(1)}% · pos {row.gsc.position.toFixed(1)}
                       </div>
                     </>
                   ) : (
-                    <span className="nh-cell-muted">—</span>
+                    <span className="text-muted-foreground">—</span>
                   )}
-                </td>
-                <td>
-                  <div className="nh-actions">
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
                     {row.coverage === "draft" && row.postId ? (
-                      <Link className="nh-btn nh-btn-secondary nh-btn-compact" href={`/admin/blogs/${row.postId}`}>
-                        Finish draft
-                      </Link>
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/admin/blogs/${row.postId}`}>Finish draft</Link>
+                      </Button>
                     ) : (
-                      <Link className="nh-btn nh-btn-primary nh-btn-compact" href={writeBlogHref(row)}>
-                        Write blog
-                      </Link>
+                      <Button asChild size="sm">
+                        <Link href={writeBlogHref(row)}>Write blog</Link>
+                      </Button>
                     )}
-                    <Link className="nh-btn nh-btn-secondary nh-btn-compact" href={kitHref(row.keyword)}>
-                      Kit
-                    </Link>
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={kitHref(row.keyword)}>Kit</Link>
+                    </Button>
                     {row.landingHref ? (
-                      <a className="nh-btn nh-btn-secondary nh-btn-compact" href={row.landingHref} target="_blank" rel="noreferrer">
-                        Landing
-                      </a>
+                      <Button asChild variant="outline" size="sm">
+                        <a href={row.landingHref} target="_blank" rel="noreferrer">
+                          Landing
+                        </a>
+                      </Button>
                     ) : null}
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </AdminDataTable>
     </>
   );

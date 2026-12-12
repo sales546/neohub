@@ -3,7 +3,7 @@ import AdminLoginForm from "@/components/admin/AdminLoginForm";
 
 export default function AdminLoginPage() {
   return (
-    <Suspense fallback={<div className="nh-login"><div className="nh-login-card">Loading…</div></div>}>
+    <Suspense fallback={<div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">Loading…</div>}>
       <AdminLoginForm />
     </Suspense>
   );

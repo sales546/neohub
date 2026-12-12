@@ -1,49 +1,38 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { pageCount, PAGE_SIZE, withParams } from "@/lib/admin/listParams";
 
-export default function AdminPagination({
-  total,
-  page,
-  pageSize = PAGE_SIZE,
-  basePath,
-  current = {},
-}) {
+export default function AdminPagination({ total, page, pageSize = PAGE_SIZE, basePath, current = {} }) {
   const pages = pageCount(total, pageSize);
-  if (total <= pageSize) {
-    return (
-      <div className="nh-table-foot">
-        <span>
-          {total} {total === 1 ? "result" : "results"}
-        </span>
-      </div>
-    );
-  }
+  const single = total <= pageSize;
 
   return (
-    <div className="nh-table-foot">
+    <div className="flex items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground">
       <span>
-        {total} results · page {page} of {pages}
+        {single ? `${total} ${total === 1 ? "result" : "results"}` : `${total} results · page ${page} of ${pages}`}
       </span>
-      <div className="nh-actions">
-        {page > 1 ? (
-          <Link className="nh-btn nh-btn-secondary" href={withParams(basePath, current, { page: page - 1 })}>
-            Previous
-          </Link>
-        ) : (
-          <span className="nh-btn nh-btn-secondary" aria-disabled="true">
-            Previous
-          </span>
-        )}
-        {page < pages ? (
-          <Link className="nh-btn nh-btn-secondary" href={withParams(basePath, current, { page: page + 1 })}>
-            Next
-          </Link>
-        ) : (
-          <span className="nh-btn nh-btn-secondary" aria-disabled="true">
-            Next
-          </span>
-        )}
-      </div>
+      {single ? null : (
+        <div className="flex gap-2">
+          {page > 1 ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={withParams(basePath, current, { page: page - 1 })}>Previous</Link>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" disabled>
+              Previous
+            </Button>
+          )}
+          {page < pages ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={withParams(basePath, current, { page: page + 1 })}>Next</Link>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" disabled>
+              Next
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import AdminPagination from "@/components/admin/AdminPagination";
 import AdminTableToolbar from "@/components/admin/AdminTableToolbar";
+import { Card } from "@/components/ui/card";
 
 export default function AdminDataTable({
   searchPlaceholder,
@@ -14,27 +15,21 @@ export default function AdminDataTable({
   filtered,
   children,
 }) {
-  const hasRows = total > 0;
-
   return (
-    <div className="nh-card nh-table-card">
-      <Suspense fallback={<div className="nh-table-toolbar" aria-hidden="true" />}>
+    <Card className="gap-0 py-0">
+      <Suspense fallback={<div className="h-16 border-b" aria-hidden="true" />}>
         <AdminTableToolbar searchPlaceholder={searchPlaceholder} filters={filters} />
       </Suspense>
-      {!hasRows ? (
-        <p className="nh-empty">{filtered ? "No rows match these filters." : empty}</p>
-      ) : (
+      {total > 0 ? (
         <>
-          <div className="nh-table-wrap">{children}</div>
-          <AdminPagination
-            total={total}
-            page={page}
-            pageSize={pageSize}
-            basePath={basePath}
-            current={current}
-          />
+          <div className="overflow-x-auto px-2">{children}</div>
+          <AdminPagination total={total} page={page} pageSize={pageSize} basePath={basePath} current={current} />
         </>
+      ) : (
+        <p className="px-6 py-12 text-center text-sm text-muted-foreground">
+          {filtered ? "No rows match these filters." : empty}
+        </p>
       )}
-    </div>
+    </Card>
   );
 }

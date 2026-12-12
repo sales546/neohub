@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { IconCopy } from "@/components/admin/AdminIcons";
+import { Check, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function AdminCopyButton({ text, label = "Copy" }) {
   const [copied, setCopied] = useState(false);
@@ -17,9 +18,9 @@ export default function AdminCopyButton({ text, label = "Copy" }) {
   }
 
   return (
-    <button type="button" className="nh-btn nh-btn-secondary nh-btn-compact" onClick={copy}>
-      <IconCopy />
+    <Button type="button" variant="outline" size="sm" onClick={copy}>
+      {copied ? <Check /> : <Copy />}
       {copied ? "Copied" : label}
-    </button>
+    </Button>
   );
 }

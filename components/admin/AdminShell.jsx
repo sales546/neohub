@@ -1,40 +1,74 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { ChevronsUpDown, ExternalLink, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import AdminJumpSearch from "@/components/admin/AdminJumpSearch";
 import { ADMIN_NAV_GROUPS, headerMeta } from "@/components/admin/adminNav";
+import AdminCommandMenu from "@/components/admin/AdminCommandMenu";
+import ScopeSwitcher from "@/components/admin/ScopeSwitcher";
+import ThemeToggle from "@/components/admin/ThemeToggle";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
-  IconClose,
-  IconExternal,
-  IconLogout,
-  IconMenu,
-} from "@/components/admin/AdminIcons";
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+
+const ROLE_LABELS = {
+  admin: "Owner",
+  owner: "Owner",
+  editor: "Content editor",
+  city_manager: "City manager",
+  centre_manager: "Centre manager",
+  finance: "Finance",
+  sales: "Sales",
+  front_desk: "Front desk",
+  facility: "Facility",
+  hr: "HR",
+};
 
 function navActive(pathname, item) {
-  return item.exact
-    ? pathname === item.href
-    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export default function AdminShell({ email, children }) {
+export default function AdminShell({ email, role, scope, cities, centres, children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [navOpen, setNavOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const meta = headerMeta(pathname);
-
-  useEffect(() => {
-    setNavOpen(false);
-  }, [pathname]);
 
   async function signOut() {
     setSigningOut(true);
     try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
+      await createClient().auth.signOut();
       router.replace("/admin/login");
       router.refresh();
     } finally {
@@ -43,110 +77,88 @@ export default function AdminShell({ email, children }) {
   }
 
   return (
-    <div className="nh-admin-shell">
-      {navOpen ? (
-        <button
-          type="button"
-          className="nh-admin-backdrop"
-          aria-label="Close menu"
-          onClick={() => setNavOpen(false)}
-        />
-      ) : null}
-
-      <aside className={`nh-admin-sidebar ${navOpen ? "is-open" : ""}`} aria-label="Admin navigation">
-        <div className="nh-admin-brand">
-          <img src="/assets/footer-logo_707a880a.png" alt="NeoHub" width={120} height={28} />
-          <span className="nh-admin-pill">Admin</span>
-        </div>
-
-        <nav className="nh-admin-nav">
+    <SidebarProvider>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <ScopeSwitcher scope={scope} cities={cities} centres={centres} />
+        </SidebarHeader>
+        <SidebarContent>
           {ADMIN_NAV_GROUPS.map((group) => (
-            <div key={group.id} className="nh-admin-nav-group">
-              <p className="nh-admin-nav-label">{group.label}</p>
-              {group.items.map((item) => {
-                const active = navActive(pathname, item);
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={active ? "is-active" : undefined}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    <Icon />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
+            <SidebarGroup key={group.id}>
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarMenu>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton asChild isActive={navActive(pathname, item)} tooltip={item.label}>
+                        <Link href={item.href}>
+                          <Icon />
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroup>
           ))}
-        </nav>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
+                    <Avatar className="size-8 rounded-lg">
+                      <AvatarFallback className="rounded-lg">{(email || "A").slice(0, 1).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <span className="truncate font-medium">{ROLE_LABELS[role] || "Staff"}</span>
+                      <span className="truncate text-xs text-muted-foreground">{email}</span>
+                    </div>
+                    <ChevronsUpDown className="ml-auto" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="min-w-56" side="top" align="start">
+                  <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">{email}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <a href="/" target="_blank" rel="noreferrer">
+                      <ExternalLink /> View website
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={signOut} disabled={signingOut}>
+                    <LogOut /> {signingOut ? "Signing out…" : "Log out"}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
 
-        <div className="nh-admin-sidebar-foot">
-          <a className="nh-admin-site-link" href="/" target="_blank" rel="noreferrer">
-            <IconExternal />
-            <span>View website</span>
-          </a>
-          <div className="nh-admin-user">
-            <div className="nh-admin-avatar" aria-hidden="true">
-              {(email || "A").slice(0, 1).toUpperCase()}
-            </div>
-            <div className="nh-admin-user-meta">
-              <strong>Signed in</strong>
-              <span title={email}>{email}</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="nh-btn nh-btn-logout"
-            onClick={signOut}
-            disabled={signingOut}
-          >
-            <IconLogout />
-            {signingOut ? "Signing out…" : "Log out"}
-          </button>
-        </div>
-      </aside>
-
-      <div className="nh-admin-main">
-        <header className="nh-admin-header">
-          <div className="nh-admin-header-left">
-            <button
-              type="button"
-              className="nh-admin-menu-btn"
-              aria-label={navOpen ? "Close navigation" : "Open navigation"}
-              aria-expanded={navOpen}
-              onClick={() => setNavOpen((v) => !v)}
-            >
-              {navOpen ? <IconClose /> : <IconMenu />}
-            </button>
-            <div>
-              <p className="nh-admin-kicker">{meta.kicker}</p>
-              <p className="nh-admin-header-title">{meta.title}</p>
-            </div>
-          </div>
-
-          <div className="nh-admin-header-actions">
-            <Suspense fallback={null}>
-              <AdminJumpSearch />
-            </Suspense>
-            <span className="nh-admin-header-email" title={email}>
-              {email}
-            </span>
-            <button
-              type="button"
-              className="nh-btn nh-btn-logout nh-btn-logout--header"
-              onClick={signOut}
-              disabled={signingOut}
-            >
-              <IconLogout />
-              <span>{signingOut ? "Signing out…" : "Log out"}</span>
-            </button>
+      <SidebarInset>
+        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
+          <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+          <Breadcrumb className="hidden sm:block">
+            <BreadcrumbList>
+              <BreadcrumbItem>{meta.kicker}</BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{meta.title}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+          <div className="ml-auto flex items-center gap-2">
+            <AdminCommandMenu />
+            <ThemeToggle />
           </div>
         </header>
-
-        <div className="nh-admin-content">{children}</div>
-      </div>
-    </div>
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

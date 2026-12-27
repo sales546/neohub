@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 // Form parsing shared by server actions. Every value from a form is untrusted.
@@ -18,7 +19,9 @@ export function num(fd: FormData, key: string) {
 export const slugify = (value: string) =>
   value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 
+/** Every save ends here, so no list opened in the last minute keeps showing the old rows. */
 export function back(path: string, error?: string | null, notice?: string): never {
+  revalidatePath("/admin", "layout");
   const q = error ? `error=${encodeURIComponent(error)}` : notice ? `notice=${encodeURIComponent(notice)}` : "";
   redirect(q ? `${path}${path.includes("?") ? "&" : "?"}${q}` : path);
 }

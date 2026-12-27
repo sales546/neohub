@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/admin";
 import { back, friendly, isEmail, isId, optText, text } from "@/lib/admin/form";
 import { createTicket, PRIORITIES, slaDue, TICKET_STATUSES } from "@/lib/helpdesk";
@@ -26,7 +25,7 @@ export async function createStaffTicket(fd) {
     body: text(fd, "body", 4000), source, requester_name: optText(fd, "requester_name", 120), requester_email: email, author_kind: "staff",
   });
   if (res.error) back("/admin/tickets/new", friendly(res.error));
-  redirect(path(res.id));
+  back(path(res.id));
 }
 
 /** Reply or internal note. The first public reply stops the first-response clock. */

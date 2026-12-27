@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -22,7 +23,7 @@ export type Scope = { kind: "all" } | { kind: "city"; id: string } | { kind: "ce
  * Cities and centres this user may see (row-level security does the filtering).
  * ready=false means the locations migration has not been applied yet.
  */
-export async function loadLocations(supabase: SupabaseClient) {
+export const loadLocations = cache(async (supabase: SupabaseClient) => {
   const [cities, centres] = await Promise.all([
     supabase.from("cities").select("id, name, slug, state, is_active").order("name"),
     supabase
@@ -32,7 +33,7 @@ export async function loadLocations(supabase: SupabaseClient) {
   ]);
   if (cities.error || centres.error) return { cities: [] as City[], centres: [] as Centre[], ready: false };
   return { cities: (cities.data || []) as City[], centres: (centres.data || []) as Centre[], ready: true };
-}
+});
 
 export function parseScope(value: string | undefined): Scope {
   const match = /^(city|centre):([0-9a-f-]{36})$/.exec(value || "");

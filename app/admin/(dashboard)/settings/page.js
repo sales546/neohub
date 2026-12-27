@@ -3,10 +3,10 @@ import { getSettings } from "@/lib/admin/settings";
 import { saveSettings } from "./actions";
 import { Field, Notices } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 const ENV = [
   ["RESEND_API_KEY", "Email (Resend)"], ["WHATSAPP_TOKEN", "WhatsApp Cloud API"], ["RAZORPAY_KEY_ID", "Razorpay payment links"],
@@ -49,7 +49,7 @@ export default async function SettingsPage({ searchParams }) {
               {ENV.map(([k, label]) => <p key={k} className="flex justify-between"><span>{label}</span><span className={process.env[k] ? "text-primary" : "text-muted-foreground"}>{process.env[k] ? "On" : `Off — set ${k}`}</span></p>)}
             </CardContent>
           </Card>
-          <Button type="submit" className="justify-self-start">Save settings</Button>
+          <SubmitButton className="justify-self-start">Save settings</SubmitButton>
         </div>
       </form>
     </>

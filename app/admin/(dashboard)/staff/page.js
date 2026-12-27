@@ -8,8 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
 import Link from "next/link";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function StaffPage({ searchParams }) {
   const sp = await searchParams;
@@ -33,7 +35,7 @@ export default async function StaffPage({ searchParams }) {
           <form action={inviteStaff} className="grid gap-3 sm:grid-cols-[1fr_220px_auto]">
             <Field id="email" label="Email"><Input id="email" name="email" type="email" required /></Field>
             <Field id="role" label="Role"><PickSelect id="role" name="role" options={ROLES.filter(([k]) => k !== "admin")} defaultValue="front_desk" /></Field>
-            <Button type="submit" className="self-end">Invite</Button>
+            <SubmitButton className="self-end">Invite</SubmitButton>
           </form>
         </CardContent>
       </Card>
@@ -49,11 +51,11 @@ export default async function StaffPage({ searchParams }) {
                 return (
                   <TableRow key={s.user_id} className="align-top">
                     <TableCell className="font-medium">{s.email}{self ? <Badge variant="outline" className="ml-2">you</Badge> : null}</TableCell>
-                    <TableCell>
+                    <TableCell text={roleLabel(s.role)}>
                       {self ? roleLabel(s.role) : (
                         <form action={setRole} className="flex gap-2"><input type="hidden" name="user_id" value={s.user_id} />
                           <PickSelect id={`r-${s.user_id}`} name="role" options={ROLES} defaultValue={s.role} size="sm" label="Role" />
-                          <Button type="submit" size="sm" variant="outline">Save</Button></form>
+                          <SubmitButton size="sm" variant="outline">Save</SubmitButton></form>
                       )}
                     </TableCell>
                     <TableCell className="whitespace-normal">
@@ -67,12 +69,12 @@ export default async function StaffPage({ searchParams }) {
                           </div>
                           <form action={addScope} className="flex gap-2"><input type="hidden" name="user_id" value={s.user_id} />
                             <PickSelect id={`s-${s.user_id}`} name="target" options={targets} size="sm" label="Add city or centre" />
-                            <Button type="submit" size="sm" variant="outline">Add</Button></form>
+                            <SubmitButton size="sm" variant="outline">Add</SubmitButton></form>
                         </div>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      {self ? null : <form action={removeStaff}><input type="hidden" name="user_id" value={s.user_id} /><Button type="submit" size="sm" variant="ghost" className="text-destructive">Remove</Button></form>}
+                      {self ? null : <form action={removeStaff}><input type="hidden" name="user_id" value={s.user_id} /><ConfirmSubmit size="sm" variant="ghost" className="text-destructive" title={`Remove ${s.email}?`} description="They can no longer sign in to the admin." confirmLabel="Remove">Remove</ConfirmSubmit></form>}
                     </TableCell>
                   </TableRow>
                 );

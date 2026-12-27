@@ -1,68 +1,61 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
-import { Building2, FileText, Inbox, Plus, TrendingUp } from "lucide-react";
-import PageHeader from "@/components/admin/PageHeader";
-import StatusBadge from "@/components/admin/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import TodaysMoveCard from "@/components/admin/TodaysMoveCard";
-import { loadGrowthSnapshot } from "@/lib/seo/growth";
 import { formatAdminDate } from "@/lib/admin/formatDate";
-import { addDays, balanceOf, inr } from "@/lib/billing";
-import { todayISTDate } from "@/lib/admin/time";
+import { stageLabel } from "@/lib/admin/leads";
+import { fmtDateTime, todayISTDate } from "@/lib/admin/time";
+import { addDays, balanceOf } from "@/lib/billing";
+import { loadGrowthSnapshot } from "@/lib/seo/growth";
+import { RUPEES } from "@/components/admin/FormBits";
+import OverviewBoard from "@/components/admin/OverviewBoard";
+import PageHeader from "@/components/admin/PageHeader";
+import { Button } from "@/components/ui/button";
+
+const istDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+/** Leads per week for the seven weeks up to today; each bar is named after its first day. */
+function weekBars(leads, today) {
+  const starts = Array.from({ length: 7 }, (_, i) => addDays(today, (i - 6) * 7 - 6));
+  const counts = starts.map((day) => leads.filter((lead) => istDay(lead.created_at) >= day && istDay(lead.created_at) < addDays(day, 7)).length);
+  const most = Math.max(1, ...counts);
+  return starts.map((day, i) => {
+    const name = new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
+    // an empty week is a low hatched bar, so the row keeps its shape
+    return { d: name, full: `Week from ${name}`, v: counts[i] ? Math.round(25 + (75 * counts[i]) / most) : 18, tip: `${counts[i]} lead${counts[i] === 1 ? "" : "s"}`, tone: !counts[i] ? "plan" : counts[i] === most ? "dark" : "mid" };
+  });
+}
 
 export default async function AdminHomePage() {
   const { supabase, can } = await requireAdmin();
   const seeLeads = can("crm.lead.read");
   const seeSeo = can("content.seo.manage");
   const none = { count: 0, data: [] };
+  const today = todayISTDate();
+  const leads = () => supabase.from("leads").select("*", { count: "exact", head: true }).eq("is_spam", false);
 
   // Each panel loads only for staff allowed to see it; the SEO loader would otherwise 404.
-  const [{ count: newLeads }, { count: totalLeads }, growth, { data: recent }] = await Promise.all([
-    seeLeads ? supabase.from("leads").select("*", { count: "exact", head: true }).eq("status", "new").eq("is_spam", false) : none,
-    seeLeads ? supabase.from("leads").select("*", { count: "exact", head: true }).eq("is_spam", false) : none,
+  // RLS already limits the rows to the staff member's centres.
+  const [{ count: fresh }, { count: won }, { count: lost }, { count: total }, { data: week }, { data: recent }, growth, { data: contracts }, { data: unpaid }, { count: openTickets }] = await Promise.all([
+    seeLeads ? leads().eq("status", "new") : none,
+    seeLeads ? leads().eq("status", "won") : none,
+    seeLeads ? leads().eq("status", "lost") : none,
+    seeLeads ? leads() : none,
+    seeLeads ? supabase.from("leads").select("created_at").eq("is_spam", false).gte("created_at", `${addDays(today, -48)}T00:00:00+05:30`).limit(1000) : none,
+    seeLeads ? supabase.from("leads").select("id, name, phone, type, status, created_at, company").eq("is_spam", false).order("created_at", { ascending: false }).limit(5) : none,
     seeSeo ? loadGrowthSnapshot(supabase) : null,
-    seeLeads
-      ? supabase
-          .from("leads")
-          .select("id, name, phone, type, status, created_at, company")
-          .eq("is_spam", false)
-          .order("created_at", { ascending: false })
-          .limit(8)
-      : none,
-  ]);
-
-  // Operations panels: RLS already limits each to the staff member's centres.
-  const today = todayISTDate();
-  const [{ data: contracts }, { data: unpaid }, { count: openTickets }] = await Promise.all([
     can("contracts.read") ? supabase.from("contracts").select("monthly_rate, ends_on").in("status", ["active", "notice"]) : none,
     can("billing.read") ? supabase.from("invoices").select("due_date, total, amount_paid, tds_amount, credited_amount").eq("kind", "tax").in("status", ["issued", "partially_paid"]).lt("due_date", today) : none,
     can("tickets.read") ? supabase.from("tickets").select("*", { count: "exact", head: true }).not("status", "in", "(resolved,closed)") : none,
   ]);
   const renewals = (contracts || []).filter((c) => c.ends_on && c.ends_on <= addDays(today, 60)).length;
-
-  const health = growth?.health;
-  const move = growth?.move;
+  const money = { format: RUPEES, locale: "en-IN" };
+  const { health, move } = growth || {};
 
   const stats = [
-    can("contracts.read") && { label: "MRR", value: inr((contracts || []).reduce((t, c) => t + Number(c.monthly_rate), 0)), hint: `${renewals} renewal(s) in 60 days` },
-    can("billing.read") && { label: "Overdue", value: inr((unpaid || []).reduce((t, i) => t + balanceOf(i), 0)), hint: `${(unpaid || []).length} invoice(s) past due` },
-    can("tickets.read") && { label: "Open tickets", value: openTickets || 0, hint: "Across your centres" },
-    seeLeads && { label: "New leads", value: newLeads || 0, hint: `Needs a call · ${totalLeads || 0} in inbox`, accent: true },
-    health && { label: "Drafts waiting", value: health.drafts, hint: "Unpublished posts" },
-    health && { label: "Missing meta", value: health.missingMeta, hint: "Published posts to fix" },
-    health && {
-      label: "SEO health",
-      value: health.score,
-      hint: health.lastPublishedAt ? `Last publish ${formatAdminDate(health.lastPublishedAt)}` : "No published posts",
-    },
-  ].filter(Boolean);
-  const shortcuts = [
-    seeLeads && { href: "/admin/leads", icon: Inbox, title: "Review leads", text: "Update status for tours and contact messages." },
-    { href: "/admin/locations", icon: Building2, title: "Locations", text: "Cities, centres and bookable inventory." },
-    can("content.blog.manage") && { href: "/admin/blogs", icon: FileText, title: "Edit blogs", text: "Publish SEO posts for Gomti Nagar & Lucknow search." },
-    seeSeo && { href: "/admin/growth", icon: TrendingUp, title: "SEO & keywords", text: "Health score, content gaps, IndexNow, campaign kits." },
+    can("contracts.read") && { title: "Monthly revenue", value: (contracts || []).reduce((t, c) => t + Number(c.monthly_rate), 0), ...money, note: `${renewals} renewal(s) in 60 days`, href: "/admin/contracts" },
+    can("billing.read") && { title: "Overdue", value: (unpaid || []).reduce((t, i) => t + balanceOf(i), 0), ...money, note: `${(unpaid || []).length} invoice(s) past due`, href: "/admin/billing" },
+    can("tickets.read") && { title: "Open tickets", value: openTickets || 0, note: "Across your centres", href: "/admin/tickets" },
+    seeLeads && { title: "New leads", value: fresh || 0, note: `Needs a call · ${total || 0} in inbox`, href: "/admin/leads" },
   ].filter(Boolean);
 
   return (
@@ -87,82 +80,34 @@ export default async function AdminHomePage() {
           </>
         }
       />
-
-      {stats.length ? (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.label} className={stat.accent ? "border-primary/30" : undefined}>
-            <CardHeader>
-              <CardDescription>{stat.label}</CardDescription>
-              <CardTitle className={`text-3xl tabular-nums ${stat.accent ? "text-primary" : ""}`}>{stat.value}</CardTitle>
-            </CardHeader>
-            <CardFooter className="text-sm text-muted-foreground">{stat.hint}</CardFooter>
-          </Card>
-        ))}
-      </div>
-      ) : null}
-
-      {seeSeo ? <TodaysMoveCard move={move} /> : null}
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {shortcuts.map((item) => (
-          <Link key={item.href} href={item.href} className="group">
-            <Card className="h-full transition-colors group-hover:border-primary/40">
-              <CardHeader>
-                <item.icon className="size-5 text-primary" />
-                <CardTitle className="text-base">{item.title}</CardTitle>
-                <CardDescription>{item.text}</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-        ))}
-      </div>
-
-      {seeLeads ? (
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent leads</CardTitle>
-          <CardAction>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/admin/leads">All leads</Link>
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          {!recent?.length ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">No leads yet. Tour and contact forms will appear here.</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Phone</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">When</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recent.map((lead) => (
-                  <TableRow key={lead.id}>
-                    <TableCell>
-                      <div className="font-medium">{lead.name}</div>
-                      {lead.company ? <div className="text-xs text-muted-foreground">{lead.company}</div> : null}
-                    </TableCell>
-                    <TableCell>{lead.phone}</TableCell>
-                    <TableCell className="capitalize">{lead.type}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={lead.status} />
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{formatAdminDate(lead.created_at)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-      ) : null}
+      <OverviewBoard
+        stats={stats}
+        bars={seeLeads ? weekBars(week || [], today) : null}
+        move={
+          !seeSeo
+            ? null
+            : move
+              ? {
+                  title: move.title,
+                  reason: move.reason,
+                  actions: [
+                    { href: move.writeHref, label: move.writeHref.includes("/blogs/new") ? "Write draft" : "Open" },
+                    { href: move.kitHref, label: "Campaign kit" },
+                    move.fixHref && { href: move.fixHref, label: move.fixLabel || "Fix issue" },
+                  ].filter(Boolean),
+                }
+              : { title: "All clear", reason: "No urgent SEO gaps. Keep leads moving and publish the next Gomti Nagar post when you have proof to add.", actions: [{ href: "/admin/growth", label: "Open growth" }] }
+        }
+        links={[
+          seeLeads && { href: "/admin/leads", icon: "leads", title: "Review leads", text: "Tours and contact messages" },
+          { href: "/admin/locations", icon: "locations", title: "Locations", text: "Cities, centres and inventory" },
+          can("content.blog.manage") && { href: "/admin/blogs", icon: "blogs", title: "Edit blogs", text: "SEO posts for Lucknow search" },
+          seeSeo && { href: "/admin/growth", icon: "growth", title: "SEO & keywords", text: "Content gaps, campaign kits" },
+        ].filter(Boolean)}
+        seo={health ? { score: health.score, drafts: health.drafts, missingMeta: health.missingMeta, last: health.lastPublishedAt ? `Last publish ${formatAdminDate(health.lastPublishedAt)}` : "No published posts" } : null}
+        recent={seeLeads ? (recent || []).map((lead) => ({ id: lead.id, name: lead.name, status: lead.status, stage: stageLabel(lead.status), detail: lead.company || lead.phone, when: fmtDateTime(lead.created_at) })) : null}
+        pipeline={seeLeads ? [won || 0, Math.max(0, (total || 0) - (won || 0) - (lost || 0) - (fresh || 0)), fresh || 0] : null}
+      />
     </>
   );
 }

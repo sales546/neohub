@@ -3,9 +3,9 @@ import { scopedCentres } from "@/lib/admin/scope";
 import { createQuote } from "../actions";
 import { Field, Notices, PickSelect, centreOptions } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function NewQuotePage({ searchParams }) {
   const sp = await searchParams;
@@ -26,7 +26,7 @@ export default async function NewQuotePage({ searchParams }) {
             {companyId ? <input type="hidden" name="company_id" value={companyId} /> : null}
             <Field id="client" label="Client name"><Input id="client" name="client_name" required defaultValue={company?.legal_name || lead?.company || lead?.name || ""} /></Field>
             <Field id="centre" label="Centre"><PickSelect id="centre" name="centre_id" options={centreOptions(centres)} defaultValue={company?.centre_id || lead?.centre_id || centres[0]?.id} /></Field>
-            <Button type="submit" className="self-end justify-self-start">Start quote</Button>
+            <SubmitButton className="self-end justify-self-start">Start quote</SubmitButton>
           </form>
         </CardContent>
       </Card>

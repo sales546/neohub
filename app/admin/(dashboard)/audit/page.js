@@ -3,10 +3,10 @@ import { listStaff } from "@/lib/admin/staff";
 import { fmtDateTime } from "@/lib/admin/time";
 import PageHeader from "@/components/admin/PageHeader";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
+import FilterForm from "@/components/admin/FilterForm";
 
 /** Fields that changed between before and after, so the log reads as a diff rather than two blobs. */
 function changes(before, after) {
@@ -25,11 +25,10 @@ export default async function AuditPage({ searchParams }) {
   return (
     <>
       <PageHeader title="Audit log" description="Every change to money, people, permissions and locations. Append-only: nobody can edit or delete it." />
-      <form className="flex flex-wrap gap-2">
+      <FilterForm submit="Filter">
         <Input name="entity" placeholder="Table, e.g. invoices" defaultValue={sp.entity} className="w-48" />
         <Input name="id" placeholder="Record id" defaultValue={sp.id} className="w-72" />
-        <Button type="submit" variant="outline">Filter</Button>
-      </form>
+      </FilterForm>
       <Card>
         <CardContent>
           <Table>
@@ -37,7 +36,7 @@ export default async function AuditPage({ searchParams }) {
             <TableBody>
               {(data || []).map((r) => (
                 <TableRow key={r.id} className="align-top">
-                  <TableCell className="text-xs">{fmtDateTime(r.at)}</TableCell>
+                  <TableCell sort={r.at}>{fmtDateTime(r.at)}</TableCell>
                   <TableCell className="text-xs">{r.actor ? who[r.actor] || r.actor.slice(0, 8) : "system"}</TableCell>
                   <TableCell><Badge variant="outline">{r.action}</Badge> <span className="text-sm">{r.entity}</span><div className="font-mono text-[10px] text-muted-foreground">{r.entity_id}</div></TableCell>
                   <TableCell className="max-w-xl whitespace-normal font-mono text-[11px]">{changes(r.before, r.after).map((c) => <div key={c} className="break-all">{c}</div>)}</TableCell>

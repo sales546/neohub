@@ -4,13 +4,15 @@ import AdminDataTable from "@/components/admin/AdminDataTable";
 import { PAGE_SIZE, ilikeOr, parseListParams } from "@/lib/admin/listParams";
 import PageHeader from "@/components/admin/PageHeader";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
+import { SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 
 const FILTERS = [
   {
@@ -104,10 +106,10 @@ export default async function AdminTestimonialsPage({ searchParams }) {
               </div>
               <Label className="font-normal">
                 <input type="hidden" name="is_published" value="false" />
-                <input type="checkbox" name="is_published" value="true" defaultChecked className="size-4 accent-primary" />
+                <InkStrokeCheckbox name="is_published" value="true" defaultChecked />
                 Published
               </Label>
-              <Button type="submit">Add testimonial</Button>
+              <SubmitButton >Add testimonial</SubmitButton>
             </form>
           </CardContent>
         </Card>
@@ -147,9 +149,9 @@ export default async function AdminTestimonialsPage({ searchParams }) {
                   <TableCell>
                     <form action={deleteTestimonial}>
                       <input type="hidden" name="id" value={item.id} />
-                      <Button type="submit" variant="destructive" size="sm">
+                      <ConfirmSubmit variant="destructive" size="sm" title={`Delete the testimonial from ${item.name}?`} description="It cannot be brought back." confirmLabel="Delete testimonial">
                         Delete
-                      </Button>
+                      </ConfirmSubmit>
                     </form>
                   </TableCell>
                 </TableRow>

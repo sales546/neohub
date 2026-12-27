@@ -82,21 +82,21 @@ export const ADMIN_NAV_GROUPS = [
   },
 ];
 
-// Sub-pages reachable from a section's own tabs; listed for ⌘K and the header title.
+// Sub-pages reachable from a section's own tabs; listed for ⌘K. `under` is the menu item to light up when the address alone does not tell.
 const SUB_PAGES = [
   { href: "/admin/blogs/new", label: "New blog post", group: "Website", permission: "content.blog.manage" },
   { href: "/admin/checklists/setup", label: "Checklist setup", group: "Spaces", permission: "facilities.manage" },
-  { href: "/admin/facilities/vendors", label: "Vendors", group: "Spaces", permission: "facilities.read" },
-  { href: "/admin/facilities/maintenance", label: "Maintenance", group: "Spaces", permission: "facilities.read" },
-  { href: "/admin/facilities/stock", label: "Stock", group: "Spaces", permission: "facilities.read" },
-  { href: "/admin/hr/attendance", label: "Attendance register", group: "People", permission: "hr.roster.manage" },
-  { href: "/admin/hr/shifts", label: "Shifts", group: "People", permission: "hr.roster.manage" },
-  { href: "/admin/hr/leave-types", label: "Leave types", group: "People", permission: "hr.manage" },
-  { href: "/admin/hr/holidays", label: "Holidays", group: "People", permission: "hr.manage" },
+  { href: "/admin/facilities/vendors", under: "/admin/facilities/assets", label: "Vendors", group: "Spaces", permission: "facilities.read" },
+  { href: "/admin/facilities/maintenance", under: "/admin/facilities/assets", label: "Maintenance", group: "Spaces", permission: "facilities.read" },
+  { href: "/admin/facilities/stock", under: "/admin/facilities/assets", label: "Stock", group: "Spaces", permission: "facilities.read" },
+  { href: "/admin/hr/attendance", under: "/admin/hr/rosters", label: "Attendance register", group: "People", permission: "hr.roster.manage" },
+  { href: "/admin/hr/shifts", under: "/admin/hr/rosters", label: "Shifts", group: "People", permission: "hr.roster.manage" },
+  { href: "/admin/hr/leave-types", under: "/admin/hr/leave", label: "Leave types", group: "People", permission: "hr.manage" },
+  { href: "/admin/hr/holidays", under: "/admin/hr/leave", label: "Holidays", group: "People", permission: "hr.manage" },
   { href: "/admin/staff/roles", label: "Role permissions", group: "People", permission: "staff.manage" },
-  { href: "/admin/helpdesk/categories", label: "Ticket categories", group: "Operations", permission: "helpdesk.settings.manage" },
-  { href: "/admin/helpdesk/sla", label: "SLA policies", group: "Operations", permission: "helpdesk.settings.manage" },
-  { href: "/admin/helpdesk/replies", label: "Canned replies", group: "Operations", permission: "helpdesk.settings.manage" },
+  { href: "/admin/helpdesk/categories", under: "/admin/tickets", label: "Ticket categories", group: "Operations", permission: "helpdesk.settings.manage" },
+  { href: "/admin/helpdesk/sla", under: "/admin/tickets", label: "SLA policies", group: "Operations", permission: "helpdesk.settings.manage" },
+  { href: "/admin/helpdesk/replies", under: "/admin/tickets", label: "Canned replies", group: "Operations", permission: "helpdesk.settings.manage" },
   { href: "/admin/billing/run", label: "Monthly billing run", group: "Revenue", permission: "billing.manage" },
 ];
 
@@ -112,14 +112,11 @@ export function allowed(items, permissions) {
   return items.filter((item) => !item.permission || all || permissions.includes(item.permission));
 }
 
-const ALL_PAGES = [
-  ...ADMIN_NAV_GROUPS.flatMap((g) => g.items.map((i) => ({ href: i.href, title: i.label, kicker: g.label }))),
-  ...SUB_PAGES.map((p) => ({ href: p.href, title: p.label, kicker: p.group })),
-];
-
-/** Header kicker and title: the longest registered path that prefixes the current one. */
-export function headerMeta(pathname) {
-  const match = ALL_PAGES.filter((p) => pathname === p.href || (p.href !== "/admin" && pathname.startsWith(`${p.href}/`)))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  return match ? { kicker: match.kicker, title: match.title } : { kicker: "NeoHub", title: "Admin" };
+/** The menu item to light up: a sub-page's own parent, else the longest menu address that starts the current one. */
+export function currentNavHref(pathname) {
+  const parent = SUB_PAGES.find((p) => p.href === pathname)?.under;
+  if (parent) return parent;
+  return ADMIN_NAV_GROUPS.flatMap((g) => g.items)
+    .filter((i) => pathname === i.href || (!i.exact && pathname.startsWith(`${i.href}/`)))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? "";
 }

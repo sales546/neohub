@@ -6,10 +6,12 @@ import { addVisitor, visitorIn, visitorOut } from "./actions";
 import { centreOptions, Field, Notices, PickSelect } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
+import { SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
+import FilterForm from "@/components/admin/FilterForm";
 
 export default async function VisitorsPage({ searchParams }) {
   const sp = await searchParams;
@@ -29,7 +31,7 @@ export default async function VisitorsPage({ searchParams }) {
     <>
       <PageHeader title="Visitors & deliveries" description="Today's guests and parcels. Hosts get an email when their guest or delivery arrives." />
       <Notices sp={sp} />
-      <form className="flex gap-2"><PickSelect id="centre" name="centre" options={centreOptions(centres)} defaultValue={centre?.id} label="Centre" /><Button type="submit" variant="outline">Show</Button></form>
+      <FilterForm><PickSelect id="centre" name="centre" options={centreOptions(centres)} defaultValue={centre?.id} label="Centre" className="w-full sm:w-64" /></FilterForm>
       <Card>
         <CardContent>
           {(rows || []).length ? (
@@ -41,11 +43,11 @@ export default async function VisitorsPage({ searchParams }) {
                     <TableCell className="font-medium">{v.name}{v.kind === "delivery" ? <Badge variant="outline" className="ml-2">delivery</Badge> : null}<div className="text-xs text-muted-foreground">{v.phone}</div></TableCell>
                     <TableCell>{v.companies?.legal_name || "—"}<div className="text-xs text-muted-foreground">{v.host_name}</div></TableCell>
                     <TableCell className="font-mono">{v.pass_code}</TableCell>
-                    <TableCell>{v.expected_at ? fmtTime(v.expected_at) : "—"}</TableCell>
+                    <TableCell sort={v.expected_at || ""}>{v.expected_at ? fmtTime(v.expected_at) : "—"}</TableCell>
                     <TableCell>{v.checked_out_at ? `Left ${fmtTime(v.checked_out_at)}` : v.checked_in_at ? `In since ${fmtTime(v.checked_in_at)}` : "Expected"}</TableCell>
                     <TableCell className="text-right">
-                      {!v.checked_in_at ? <form action={visitorIn}>{Hidden}<input type="hidden" name="id" value={v.id} /><Button type="submit" size="sm">Check in</Button></form>
-                        : !v.checked_out_at ? <form action={visitorOut}>{Hidden}<input type="hidden" name="id" value={v.id} /><Button type="submit" size="sm" variant="outline">Check out</Button></form> : null}
+                      {!v.checked_in_at ? <form action={visitorIn}>{Hidden}<input type="hidden" name="id" value={v.id} /><SubmitButton size="sm">Check in</SubmitButton></form>
+                        : !v.checked_out_at ? <form action={visitorOut}>{Hidden}<input type="hidden" name="id" value={v.id} /><SubmitButton size="sm" variant="outline">Check out</SubmitButton></form> : null}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -67,7 +69,7 @@ export default async function VisitorsPage({ searchParams }) {
               <Field id="host_name" label="Host"><Input id="host_name" name="host_name" /></Field>
               <Field id="host_email" label="Host email"><Input id="host_email" name="host_email" type="email" /></Field>
               <Field id="notes" label="Notes"><Input id="notes" name="notes" /></Field>
-              <div className="flex items-end gap-3"><label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="now" defaultChecked className="size-4 accent-primary" /> Arrived now</label><Button type="submit">Add</Button></div>
+              <div className="flex items-end gap-3"><InkStrokeCheckbox name="now" defaultChecked label="Arrived now" /><SubmitButton >Add</SubmitButton></div>
             </form>
           </CardContent>
         </Card>

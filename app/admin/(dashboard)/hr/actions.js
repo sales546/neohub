@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireAdmin, requirePermission } from "@/lib/admin";
 import { back, friendly, isDate, isEmail, isId, num, optText, text } from "@/lib/admin/form";
 import { distanceM } from "@/lib/admin/hr";
@@ -34,7 +33,7 @@ export async function createEmployee(fd) {
   if (!row.name || (row.email && !isEmail(row.email))) back("/admin/hr/employees", "Name is required and the email must be valid.");
   const { data, error } = await supabase.from("employees").insert({ ...row, user_id: await linkLogin(supabase, row.email) }).select("id").single();
   if (error) back("/admin/hr/employees", friendly(error));
-  redirect(`/admin/hr/employees/${data.id}`);
+  back(`/admin/hr/employees/${data.id}`);
 }
 
 export async function updateEmployee(fd) {

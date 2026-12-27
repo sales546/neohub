@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/admin";
 import { back, friendly, isId, num, optText, text } from "@/lib/admin/form";
 import { fromISTInput } from "@/lib/admin/time";
@@ -29,7 +28,7 @@ export async function createLead(fd) {
     .single();
   if (error) back("/admin/leads/new", friendly(error));
   revalidatePath("/admin/leads");
-  redirect(`/admin/leads/${data.id}`);
+  back(`/admin/leads/${data.id}`);
 }
 
 export async function updateLead(fd) {
@@ -65,6 +64,22 @@ export async function updateLead(fd) {
   back(path, friendly(error), error ? undefined : "Saved.");
 }
 
+/** The board's move: only the stage changes. Returns what went wrong, or null. */
+export async function moveLead(id, status, reason) {
+  const { supabase } = await requirePermission("crm.lead.update");
+  if (!isId(id) || !STAGES.includes(status) || status === "spam") return "Pick a valid stage.";
+  const lostReason = status === "lost" ? String(reason || "").trim().slice(0, 300) : null;
+  if (status === "lost" && !lostReason) return "Add the reason this lead was lost.";
+  const { data: before } = await supabase.from("leads").select("status").eq("id", id).maybeSingle();
+  if (!before) return "This lead no longer exists.";
+  const { data: saved, error } = await supabase.from("leads").update({ status, lost_reason: lostReason }).eq("id", id).select("id");
+  if (error) return friendly(error);
+  if (!saved?.length) return "Your role can't make this change.";
+  if (before.status !== status) await supabase.from("lead_activities").insert({ lead_id: id, kind: "stage", body: `Stage: ${stageLabel(before.status)} → ${stageLabel(status)}` });
+  revalidatePath("/admin", "layout");
+  return null;
+}
+
 export async function addLeadNote(fd) {
   const { supabase } = await requirePermission("crm.lead.update");
   const id = text(fd, "lead_id", 36);
@@ -83,7 +98,7 @@ export async function convertLead(fd) {
   const { data: lead } = await supabase.from("leads").select("*").eq("id", id).maybeSingle();
   if (!lead) back("/admin/leads", "Unknown lead.");
   const { data: existing } = await supabase.from("companies").select("id").eq("lead_id", id).maybeSingle();
-  if (existing) redirect(`/admin/companies/${existing.id}`);
+  if (existing) back(`/admin/companies/${existing.id}`);
   const { data: company, error } = await supabase
     .from("companies")
     .insert({ legal_name: lead.company || lead.name, centre_id: lead.centre_id, lead_id: id, phone: lead.phone, billing_email: lead.email })
@@ -94,5 +109,5 @@ export async function convertLead(fd) {
   await supabase.from("leads").update({ status: "won" }).eq("id", id);
   await supabase.from("lead_activities").insert({ lead_id: id, kind: "stage", body: "Converted to client" });
   revalidatePath("/admin/leads");
-  redirect(`/admin/companies/${company.id}`);
+  back(`/admin/companies/${company.id}`);
 }

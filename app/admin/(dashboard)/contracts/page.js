@@ -10,7 +10,7 @@ import StatusBadge from "@/components/admin/StatusBadge";
 import TabLinks from "@/components/admin/TabLinks";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
 
 const TABS = [["running", "Running"], ["renewals", "Renewals due (60 days)"], ["draft", "Drafts"], ["ended", "Ended"]];
 
@@ -32,9 +32,9 @@ export default async function ContractsPage({ searchParams }) {
       <PageHeader title="Contracts" description="Seats, rate, lock-in, notice, escalation and deposit per client. Active contracts are billed monthly." />
       <StatGrid>
         <Stat label="Running contracts" value={running.length} />
-        <Stat label="Monthly recurring revenue" value={inr(running.reduce((s, k) => s + Number(k.monthly_rate), 0))} hint="Before GST" />
+        <Stat label="Monthly recurring revenue" money={running.reduce((s, k) => s + Number(k.monthly_rate), 0)} hint="Before GST" />
         <Stat label="Renewals in 60 days" value={renewals.length} />
-        <Stat label="Deposits held" value={inr(rows.filter((k) => k.deposit_received_on && !k.deposit_refunded_on).reduce((s, k) => s + Number(k.deposit_amount), 0))} hint="Liability, not revenue" />
+        <Stat label="Deposits held" money={rows.filter((k) => k.deposit_received_on && !k.deposit_refunded_on).reduce((s, k) => s + Number(k.deposit_amount), 0)} hint="Liability, not revenue" />
       </StatGrid>
       <TabLinks base="/admin/contracts" tabs={TABS} active={tab} />
       <Card>
@@ -49,7 +49,7 @@ export default async function ContractsPage({ searchParams }) {
                     <TableCell>{planLabel(k.plan)} · {k.seats}</TableCell>
                     <TableCell>{byId[k.centre_id]?.name}</TableCell>
                     <TableCell className="text-right tabular-nums">{inr(k.monthly_rate)}</TableCell>
-                    <TableCell>
+                    <TableCell sort={k.starts_on}>
                       {fmtDate(k.starts_on)} → {k.ends_on ? fmtDate(k.ends_on) : "open"}
                       {k.ends_on && k.ends_on <= addDays(today, 30) && k.status !== "ended" ? <Badge variant="destructive" className="ml-2">ends soon</Badge> : null}
                     </TableCell>

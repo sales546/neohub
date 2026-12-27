@@ -6,9 +6,10 @@ import CheckIn from "./CheckIn";
 import { Field, Notices, PickSelect } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 
 export default async function MePage({ searchParams }) {
   const sp = await searchParams;
@@ -35,7 +36,7 @@ export default async function MePage({ searchParams }) {
             {!att ? <CheckIn /> : (
               <>
                 <p className="text-sm">Checked in at {fmtTime(att.check_in)}{att.is_late ? " (late)" : ""}{att.check_out ? `, out at ${fmtTime(att.check_out)}` : ""}.</p>
-                {!att.check_out ? <form action={checkOut}><Button type="submit" variant="outline">Check out</Button></form> : null}
+                {!att.check_out ? <form action={checkOut}><SubmitButton variant="outline">Check out</SubmitButton></form> : null}
               </>
             )}
           </CardContent>
@@ -51,16 +52,16 @@ export default async function MePage({ searchParams }) {
           <CardContent className="grid gap-4">
             <form action={applyLeave} className="grid gap-3 md:grid-cols-6">
               <Field id="leave_type_id" label="Type"><PickSelect id="leave_type_id" name="leave_type_id" options={(types || []).map((t) => [t.id, t.name])} /></Field>
-              <Field id="starts_on" label="From"><Input id="starts_on" name="starts_on" type="date" required defaultValue={today} /></Field>
-              <Field id="ends_on" label="To"><Input id="ends_on" name="ends_on" type="date" required defaultValue={today} /></Field>
+              <Field id="starts_on" label="From"><DateField id="starts_on" name="starts_on" required defaultValue={today} /></Field>
+              <Field id="ends_on" label="To"><DateField id="ends_on" name="ends_on" required defaultValue={today} /></Field>
               <Field id="reason" label="Reason" className="md:col-span-2"><Input id="reason" name="reason" /></Field>
-              <div className="flex items-end gap-3"><label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="half_day" className="size-4 accent-primary" /> Half day</label><Button type="submit">Apply</Button></div>
+              <div className="flex items-end gap-3"><InkStrokeCheckbox name="half_day" label="Half day" /><SubmitButton >Apply</SubmitButton></div>
             </form>
             {(leave || []).map((l) => (
               <div key={l.id} className="flex items-center justify-between text-sm">
                 <span>{l.leave_types?.name} · {fmtDate(l.starts_on)}{l.ends_on !== l.starts_on ? ` – ${fmtDate(l.ends_on)}` : ""} ({Number(l.days)}d)</span>
                 <span className="flex items-center gap-2"><StatusBadge status={l.status}>{l.status}</StatusBadge>
-                  {l.status === "pending" ? <form action={cancelLeave}><input type="hidden" name="id" value={l.id} /><Button type="submit" size="sm" variant="ghost">Cancel</Button></form> : null}</span>
+                  {l.status === "pending" ? <form action={cancelLeave}><input type="hidden" name="id" value={l.id} /><SubmitButton size="sm" variant="ghost">Cancel</SubmitButton></form> : null}</span>
               </div>
             ))}
           </CardContent>

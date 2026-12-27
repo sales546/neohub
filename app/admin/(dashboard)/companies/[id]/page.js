@@ -18,6 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 
 const TABS = [["profile", "Profile"], ["contacts", "Contacts"], ["documents", "Documents"], ["onboarding", "Onboarding"], ["money", "Contracts & invoices"], ["tickets", "Tickets"], ["portal", "Portal access"]];
 
@@ -58,8 +61,8 @@ export default async function CompanyPage({ params, searchParams }) {
       />
       <Notices sp={sp} />
       <StatGrid>
-        <Stat label="Monthly recurring" value={inr(mrr)} hint="Active contracts" />
-        <Stat label="Outstanding" value={inr(outstanding)} hint="Issued, not fully paid" />
+        <Stat label="Monthly recurring" money={mrr} hint="Active contracts" />
+        <Stat label="Outstanding" money={outstanding} hint="Issued, not fully paid" />
         <Stat label="Onboarding" value={`${c.onboarding_done.length}/${ONBOARDING_ITEMS.length}`} hint="Checklist items done" />
         <Stat label="Open tickets" value={(tickets.data || []).filter((t) => !["resolved", "closed"].includes(t.status)).length} />
       </StatGrid>
@@ -72,11 +75,8 @@ export default async function CompanyPage({ params, searchParams }) {
               <input type="hidden" name="id" value={id} />
               <CompanyFields company={c} centres={allCentres} />
               <Field id="status" label="Status"><PickSelect id="status" name="status" options={[["onboarding", "Onboarding"], ["active", "Active"], ["exited", "Exited"]]} defaultValue={c.status} /></Field>
-              <label className="flex items-center gap-2 self-end text-sm">
-                <input type="checkbox" name="dpdp_consent" defaultChecked={Boolean(c.dpdp_consent_at)} className="size-4 accent-primary" />
-                Data-processing consent given {c.dpdp_consent_at ? `(${fmtDateTime(c.dpdp_consent_at)})` : ""}
-              </label>
-              {edit ? <Button type="submit" className="justify-self-start">Save</Button> : null}
+              <InkStrokeCheckbox name="dpdp_consent" defaultChecked={Boolean(c.dpdp_consent_at)} label={<>Data-processing consent given {c.dpdp_consent_at ? `(${fmtDateTime(c.dpdp_consent_at)})` : ""}</>} className="self-end" />
+              {edit ? <SubmitButton className="justify-self-start">Save</SubmitButton> : null}
             </form>
           </CardContent>
         </Card>
@@ -98,7 +98,7 @@ export default async function CompanyPage({ params, searchParams }) {
                       {edit ? (
                         <form action={deleteContact}>
                           <input type="hidden" name="id" value={p.id} /><input type="hidden" name="company_id" value={id} />
-                          <Button type="submit" variant="ghost" size="sm" className="text-destructive">Remove</Button>
+                          <ConfirmSubmit variant="ghost" size="sm" className="text-destructive" title={`Remove ${p.name}?`} description="The contact is deleted from this client." confirmLabel="Remove contact">Remove</ConfirmSubmit>
                         </form>
                       ) : null}
                     </TableCell>
@@ -113,7 +113,7 @@ export default async function CompanyPage({ params, searchParams }) {
                 <Field id="cr" label="Role"><PickSelect id="cr" name="role" options={CONTACT_ROLES} defaultValue="billing" /></Field>
                 <Field id="ce" label="Email"><Input id="ce" name="email" type="email" /></Field>
                 <Field id="cp" label="Phone"><Input id="cp" name="phone" /></Field>
-                <Button type="submit" className="self-end">Add contact</Button>
+                <SubmitButton className="self-end">Add contact</SubmitButton>
               </form>
             ) : null}
           </CardContent>
@@ -137,7 +137,7 @@ export default async function CompanyPage({ params, searchParams }) {
                       {edit ? (
                         <form action={deleteDocument}>
                           <input type="hidden" name="id" value={d.id} /><input type="hidden" name="company_id" value={id} />
-                          <Button type="submit" variant="ghost" size="sm" className="text-destructive">Delete</Button>
+                          <ConfirmSubmit variant="ghost" size="sm" className="text-destructive" title={`Delete ${d.file_name}?`} description="The file is deleted for good." confirmLabel="Delete file">Delete</ConfirmSubmit>
                         </form>
                       ) : null}
                     </TableCell>
@@ -150,8 +150,8 @@ export default async function CompanyPage({ params, searchParams }) {
                 <input type="hidden" name="company_id" value={id} />
                 <Field id="dk" label="Type"><PickSelect id="dk" name="kind" options={DOC_KINDS} defaultValue="kyc" /></Field>
                 <Field id="df" label="File (PDF or image, max 4 MB)"><Input id="df" name="file" type="file" accept="application/pdf,image/*" required /></Field>
-                <Field id="de" label="Expires on"><Input id="de" name="expires_on" type="date" /></Field>
-                <Button type="submit" className="self-end">Upload</Button>
+                <Field id="de" label="Expires on"><DateField id="de" name="expires_on" /></Field>
+                <SubmitButton className="self-end">Upload</SubmitButton>
               </form>
             ) : null}
           </CardContent>
@@ -164,11 +164,9 @@ export default async function CompanyPage({ params, searchParams }) {
             <form action={toggleOnboarding} className="grid gap-3">
               <input type="hidden" name="company_id" value={id} />
               {ONBOARDING_ITEMS.map(([key, label]) => (
-                <label key={key} className="flex items-center gap-3 text-sm">
-                  <input type="checkbox" name={key} defaultChecked={c.onboarding_done.includes(key)} className="size-4 accent-primary" /> {label}
-                </label>
+                <InkStrokeCheckbox key={key} name={key} defaultChecked={c.onboarding_done.includes(key)} label={label} />
               ))}
-              {edit ? <Button type="submit" className="mt-2 justify-self-start">Save checklist</Button> : null}
+              {edit ? <SubmitButton className="mt-2 justify-self-start">Save checklist</SubmitButton> : null}
             </form>
           </CardContent>
         </Card>
@@ -253,7 +251,7 @@ export default async function CompanyPage({ params, searchParams }) {
                       {edit ? (
                         <form action={removePortalUser}>
                           <input type="hidden" name="user_id" value={p.user_id} /><input type="hidden" name="company_id" value={id} />
-                          <Button type="submit" variant="ghost" size="sm" className="text-destructive">Remove</Button>
+                          <ConfirmSubmit variant="ghost" size="sm" className="text-destructive" title={`Remove ${p.email}?`} description="They can no longer sign in to the client portal." confirmLabel="Remove access">Remove</ConfirmSubmit>
                         </form>
                       ) : null}
                     </TableCell>
@@ -267,7 +265,7 @@ export default async function CompanyPage({ params, searchParams }) {
                 <Field id="pe" label="Email"><Input id="pe" name="email" type="email" required /></Field>
                 <Field id="pn" label="Name"><Input id="pn" name="name" /></Field>
                 <Field id="pr" label="Role"><PickSelect id="pr" name="role" options={[["admin", "Client admin"], ["member", "Member"]]} defaultValue="admin" /></Field>
-                <Button type="submit" className="self-end">Send invite</Button>
+                <SubmitButton className="self-end">Send invite</SubmitButton>
               </form>
             ) : null}
           </CardContent>

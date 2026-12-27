@@ -7,9 +7,10 @@ import { centreOptions, Notices, PickSelect } from "@/components/admin/FormBits"
 import PageHeader from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Link from "next/link";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
+import FilterForm from "@/components/admin/FilterForm";
 
 const monday = (day) => addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
 
@@ -33,13 +34,12 @@ export default async function RostersPage({ searchParams }) {
     <>
       <PageHeader title="Rosters" description="Who works which shift each day. Late check-ins are measured from the rostered shift." />
       <Notices sp={sp} />
-      <form className="flex flex-wrap items-end gap-2">
-        <PickSelect id="centre" name="centre" options={centreOptions(centres)} defaultValue={centre?.id} label="Centre" />
-        <Input type="date" name="week" defaultValue={week} className="w-44" aria-label="Week of" />
-        <Button type="submit" variant="outline">Show</Button>
+      <FilterForm className="items-end">
+        <PickSelect id="centre" name="centre" options={centreOptions(centres)} defaultValue={centre?.id} label="Centre" className="w-full sm:w-64" />
+        <DateField name="week" defaultValue={week} required className="w-52" label="Week of" />
         <Button asChild variant="ghost"><Link href={link(addDays(week, -7))}>← Previous</Link></Button>
         <Button asChild variant="ghost"><Link href={link(addDays(week, 7))}>Next →</Link></Button>
-      </form>
+      </FilterForm>
       {!options.length ? <p className="text-sm text-muted-foreground">No shifts at this centre yet. Add them under HR → Shifts.</p> : (
         <Card>
           <CardContent className="overflow-x-auto">
@@ -60,7 +60,7 @@ export default async function RostersPage({ searchParams }) {
                 ))}
               </TableBody>
             </Table>
-            {edit ? <Button type="submit" className="justify-self-start">Save week</Button> : null}
+            {edit ? <SubmitButton className="justify-self-start">Save week</SubmitButton> : null}
             </form>
           </CardContent>
         </Card>

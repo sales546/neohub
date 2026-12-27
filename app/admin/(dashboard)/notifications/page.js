@@ -3,8 +3,8 @@ import { requireAdmin } from "@/lib/admin";
 import { fmtDateTime } from "@/lib/admin/time";
 import { markAllRead } from "./actions";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function NotificationsPage() {
   const { supabase } = await requireAdmin();
@@ -13,7 +13,7 @@ export default async function NotificationsPage() {
   return (
     <>
       <PageHeader title="Notifications" description="Alerts from tickets, billing, renewals, leads and checklists."
-        actions={unread ? <form action={markAllRead}><Button type="submit" variant="outline">Mark all read ({unread})</Button></form> : null} />
+        actions={unread ? <form action={markAllRead}><SubmitButton variant="outline">Mark all read ({unread})</SubmitButton></form> : null} />
       <Card>
         <CardContent className="divide-y">
           {(data || []).length ? data.map((n) => (

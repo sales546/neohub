@@ -1,38 +1,21 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+"use client";
+
+import { useTransition } from "react";
+import { useRouter } from "next/navigation";
+import PillPagination from "@/components/ui/pill-pagination";
 import { pageCount, PAGE_SIZE, withParams } from "@/lib/admin/listParams";
 
 export default function AdminPagination({ total, page, pageSize = PAGE_SIZE, basePath, current = {} }) {
-  const pages = pageCount(total, pageSize);
-  const single = total <= pageSize;
-
+  const router = useRouter();
+  const [pending, start] = useTransition();
   return (
-    <div className="flex items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground">
+    <div data-pending={pending} className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground">
       <span>
-        {single ? `${total} ${total === 1 ? "result" : "results"}` : `${total} results · page ${page} of ${pages}`}
+        {total} {total === 1 ? "result" : "results"}
       </span>
-      {single ? null : (
-        <div className="flex gap-2">
-          {page > 1 ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href={withParams(basePath, current, { page: page - 1 })}>Previous</Link>
-            </Button>
-          ) : (
-            <Button variant="outline" size="sm" disabled>
-              Previous
-            </Button>
-          )}
-          {page < pages ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href={withParams(basePath, current, { page: page + 1 })}>Next</Link>
-            </Button>
-          ) : (
-            <Button variant="outline" size="sm" disabled>
-              Next
-            </Button>
-          )}
-        </div>
-      )}
+      {total > pageSize ? (
+        <PillPagination page={page} total={pageCount(total, pageSize)} onPageChange={(next) => start(() => router.push(withParams(basePath, current, { page: next })))} />
+      ) : null}
     </div>
   );
 }

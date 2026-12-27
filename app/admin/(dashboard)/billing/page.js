@@ -11,7 +11,8 @@ import TabLinks from "@/components/admin/TabLinks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 const TABS = [["review", "Review queue"], ["unpaid", "Unpaid"], ["paid", "Paid"], ["proforma", "Proformas"], ["all", "All"]];
 
@@ -48,14 +49,14 @@ export default async function BillingPage({ searchParams }) {
       <Notices sp={sp} />
       <StatGrid>
         <Stat label="Waiting for review" value={(open || []).filter((i) => ["draft", "on_hold"].includes(i.status)).length} />
-        <Stat label="Outstanding" value={inr(unpaid.reduce((s, i) => s + balanceOf(i), 0))} hint={`${unpaid.length} invoices`} />
-        <Stat label="Overdue" value={inr(overdue.reduce((s, i) => s + balanceOf(i), 0))} hint={`${overdue.length} invoices past due`} />
-        <Stat label="TDS deducted (open invoices)" value={inr(unpaid.reduce((s, i) => s + Number(i.tds_amount), 0))} />
+        <Stat label="Outstanding" money={unpaid.reduce((s, i) => s + balanceOf(i), 0)} hint={`${unpaid.length} invoices`} />
+        <Stat label="Overdue" money={overdue.reduce((s, i) => s + balanceOf(i), 0)} hint={`${overdue.length} invoices past due`} />
+        <Stat label="TDS deducted (open invoices)" money={unpaid.reduce((s, i) => s + Number(i.tds_amount), 0)} />
       </StatGrid>
       <TabLinks base="/admin/billing" tabs={TABS} active={tab} />
       {tab === "review" && can("billing.approve") && rows?.some((r) => r.status === "draft") ? (
         <form action={issueAllDrafts} className="flex items-center gap-3">
-          <Button type="submit">Approve and issue all drafts</Button>
+          <SubmitButton >Approve and issue all drafts</SubmitButton>
           <span className="text-sm text-muted-foreground">Drafts on hold are skipped.</span>
         </form>
       ) : null}
@@ -71,7 +72,7 @@ export default async function BillingPage({ searchParams }) {
                     <TableCell>{i.companies?.legal_name}</TableCell>
                     <TableCell>{byId[i.centre_id]?.name}</TableCell>
                     <TableCell>{fmtDate(i.issue_date)}</TableCell>
-                    <TableCell>{fmtDate(i.due_date)} {["issued", "partially_paid"].includes(i.status) && i.due_date < today ? <Badge variant="destructive">overdue</Badge> : null}</TableCell>
+                    <TableCell sort={i.due_date}>{fmtDate(i.due_date)} {["issued", "partially_paid"].includes(i.status) && i.due_date < today ? <Badge variant="destructive">overdue</Badge> : null}</TableCell>
                     <TableCell className="text-right tabular-nums">{inr(i.total)}</TableCell>
                     <TableCell className="text-right tabular-nums">{inr(balanceOf(i))}</TableCell>
                     <TableCell><StatusBadge status={i.status}>{i.status.replace("_", " ")}</StatusBadge></TableCell>

@@ -4,10 +4,10 @@ import { PRIORITIES } from "@/lib/helpdesk";
 import { createStaffTicket } from "../actions";
 import { centreOptions, Field, Notices, PickSelect } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function NewTicketPage({ searchParams }) {
   const sp = await searchParams;
@@ -33,7 +33,7 @@ export default async function NewTicketPage({ searchParams }) {
             <Field id="requester_email" label="Requester email" hint="Gets the acknowledgement and replies."><Input id="requester_email" name="requester_email" type="email" /></Field>
             <Field id="subject" label="Subject" className="md:col-span-2"><Input id="subject" name="subject" required maxLength={200} /></Field>
             <Field id="body" label="Details" className="md:col-span-2"><Textarea id="body" name="body" rows={5} /></Field>
-            <Button type="submit" className="md:col-span-2 md:justify-self-start">Create ticket</Button>
+            <SubmitButton className="md:col-span-2 md:justify-self-start">Create ticket</SubmitButton>
           </form>
         </CardContent>
       </Card>

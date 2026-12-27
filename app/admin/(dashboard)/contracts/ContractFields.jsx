@@ -2,6 +2,7 @@ import { Field, PickSelect } from "@/components/admin/FormBits";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PLANS } from "@/lib/admin/contracts";
+import { DateField } from "@/components/ui/form-fields";
 
 export default function ContractFields({ k = {} }) {
   const n = (name, label, props = {}) => (
@@ -12,8 +13,8 @@ export default function ContractFields({ k = {} }) {
       <Field id="plan" label="Plan"><PickSelect id="plan" name="plan" options={PLANS} defaultValue={k.plan || "desk"} /></Field>
       {n("seats", "Seats", { default: 1 })}
       {n("monthly_rate", "Monthly rate before GST (₹)", { required: true })}
-      <Field id="starts_on" label="Starts on"><Input id="starts_on" name="starts_on" type="date" required defaultValue={k.starts_on ?? ""} /></Field>
-      <Field id="ends_on" label="Ends on (optional)"><Input id="ends_on" name="ends_on" type="date" defaultValue={k.ends_on ?? ""} /></Field>
+      <Field id="starts_on" label="Starts on"><DateField id="starts_on" name="starts_on" required defaultValue={k.starts_on ?? ""} /></Field>
+      <Field id="ends_on" label="Ends on (optional)"><DateField id="ends_on" name="ends_on" defaultValue={k.ends_on ?? ""} /></Field>
       {n("lock_in_months", "Lock-in (months)", { default: 0 })}
       {n("notice_days", "Notice period (days)", { default: 30 })}
       {n("escalation_pct", "Yearly escalation %", { default: 0 })}

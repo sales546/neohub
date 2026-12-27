@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/admin";
 import { back, friendly, isDate, isId, num, optText, text } from "@/lib/admin/form";
 import { createDraftInvoice, recalcDraft } from "@/lib/admin/invoices";
@@ -68,7 +67,7 @@ export async function createManualInvoice(fd) {
     lines: [{ description, quantity: 1, rate: amount, amount, taxable: fd.get("taxable") !== "off" }], notes: optText(fd, "notes", 500),
   });
   if (res.error) back(`/admin/billing/new?company=${company}`, friendly(res.error));
-  redirect(path(res.id));
+  back(path(res.id));
 }
 
 export async function addLine(fd) {
@@ -188,7 +187,7 @@ export async function convertProforma(fd) {
     const { data: lastPay } = await supabase.from("payments").select("paid_on").eq("invoice_id", id).order("paid_on", { ascending: false }).limit(1).maybeSingle();
     await supabase.from("contracts").update({ deposit_received_on: lastPay?.paid_on || todayISTDate() }).eq("id", pf.contract_id).is("deposit_received_on", null);
   }
-  redirect(path(res.id));
+  back(path(res.id));
 }
 
 export async function emailInvoice(fd) {

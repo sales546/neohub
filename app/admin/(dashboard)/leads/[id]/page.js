@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function LeadPage({ params, searchParams }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -47,7 +48,7 @@ export default async function LeadPage({ params, searchParams }) {
             ) : can("crm.company.manage") ? (
               <form action={convertLead}>
                 <input type="hidden" name="id" value={lead.id} />
-                <Button type="submit">Convert to client</Button>
+                <SubmitButton >Convert to client</SubmitButton>
               </form>
             ) : null}
           </>
@@ -76,7 +77,7 @@ export default async function LeadPage({ params, searchParams }) {
               <Field id="seats" label="Seats needed"><Input id="seats" name="seats_needed" type="number" min={1} defaultValue={lead.seats_needed ?? ""} /></Field>
               <Field id="lost" label="Lost reason (if lost)"><Input id="lost" name="lost_reason" defaultValue={lead.lost_reason ?? ""} placeholder="Price, location, chose competitor…" /></Field>
               <Field id="notes" label="Notes" className="md:col-span-2"><Textarea id="notes" name="notes" rows={3} defaultValue={lead.notes ?? ""} /></Field>
-              {edit ? <Button type="submit" className="justify-self-start">Save</Button> : null}
+              {edit ? <SubmitButton className="justify-self-start">Save</SubmitButton> : null}
             </form>
           </CardContent>
         </Card>
@@ -90,7 +91,7 @@ export default async function LeadPage({ params, searchParams }) {
                   <input type="hidden" name="lead_id" value={lead.id} />
                   <PickSelect name="kind" options={[["note", "Note"], ["call", "Call"], ["follow_up", "Follow-up"]]} size="sm" label="Activity type" />
                   <Textarea name="body" rows={2} placeholder="Called, sent brochure…" aria-label="Activity" />
-                  <Button type="submit" size="sm" variant="outline" className="justify-self-start">Add</Button>
+                  <SubmitButton size="sm" variant="outline" className="justify-self-start">Add</SubmitButton>
                 </form>
               ) : null}
               <ol className="grid gap-3 text-sm">

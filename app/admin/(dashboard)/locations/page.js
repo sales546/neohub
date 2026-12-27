@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 
 function inventorySummary(units) {
   const counts = {};
@@ -199,9 +201,9 @@ export default async function LocationsPage({ searchParams }) {
                   <Field id="entity-pan" label="PAN (optional)">
                     <Input id="entity-pan" name="pan" maxLength={10} className="uppercase" />
                   </Field>
-                  <Button type="submit" className="justify-self-start">
+                  <SubmitButton className="justify-self-start">
                     Add legal entity
-                  </Button>
+                  </SubmitButton>
                 </form>
 
                 <form action={createGstRegistration} className="grid gap-4 rounded-lg border p-4">
@@ -233,9 +235,9 @@ export default async function LocationsPage({ searchParams }) {
                       <Field id="gst-address" label="Registered address (optional)">
                         <Input id="gst-address" name="registered_address" />
                       </Field>
-                      <Button type="submit" className="justify-self-start">
+                      <SubmitButton className="justify-self-start">
                         Add GST registration
-                      </Button>
+                      </SubmitButton>
                     </>
                   ) : (
                     <p className="text-sm text-muted-foreground">Add a legal entity first.</p>
@@ -265,9 +267,9 @@ export default async function LocationsPage({ searchParams }) {
                       <Input id="city-state" name="state" placeholder="Uttar Pradesh" required />
                     </Field>
                   </div>
-                  <Button type="submit" className="justify-self-start">
+                  <SubmitButton className="justify-self-start">
                     Add city
-                  </Button>
+                  </SubmitButton>
                 </form>
               </CardContent>
             </Card>
@@ -327,12 +329,10 @@ export default async function LocationsPage({ searchParams }) {
                         </Select>
                       </Field>
                     </div>
-                    <Label className="font-normal">
-                      <input type="checkbox" name="is_24h" className="size-4 accent-primary" /> Open 24 hours
-                    </Label>
-                    <Button type="submit" className="justify-self-start">
+                    <InkStrokeCheckbox name="is_24h" label="Open 24 hours" />
+                    <SubmitButton className="justify-self-start">
                       Add centre
-                    </Button>
+                    </SubmitButton>
                   </form>
                 ) : (
                   <p className="text-sm text-muted-foreground">Add a city first.</p>

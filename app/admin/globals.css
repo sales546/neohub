@@ -71,6 +71,12 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Brand settings for the shared dashboard layout (components/ui/dashboard-theme.css). */
+:root {
+  --dashboard-accent: #c8431a; /* NeoHub orange, dark enough for white text */
+  --dashboard-font: var(--font-plus-jakarta);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

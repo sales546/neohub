@@ -39,8 +39,7 @@ export default function AdminCommandMenu({ permissions = [] }) {
     <>
       <Button
         variant="outline"
-        size="sm"
-        className="justify-start text-muted-foreground sm:w-56"
+        className="size-11 justify-center border-0 bg-card text-muted-foreground shadow-none sm:h-12 sm:w-72 sm:justify-start sm:px-4"
         onClick={() => setOpen(true)}
         aria-label="Jump to"
       >

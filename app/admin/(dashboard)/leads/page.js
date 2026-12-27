@@ -9,9 +9,9 @@ import { LEAD_SOURCES, LEAD_STAGES, stageLabel } from "@/lib/admin/leads";
 import { fmtDateTime } from "@/lib/admin/time";
 import PageHeader from "@/components/admin/PageHeader";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import LeadsBoard from "./LeadsBoard";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const FILTERS = [
@@ -19,7 +19,7 @@ const FILTERS = [
   { name: "source", label: "Source", options: [{ value: "all", label: "All sources" }, ...LEAD_SOURCES.map(([value, label]) => ({ value, label }))] },
   { name: "range", label: "When", options: [{ value: "all", label: "Any time" }, { value: "7d", label: "Last 7 days" }, { value: "30d", label: "Last 30 days" }] },
 ];
-const BOARD = ["new", "contacted", "tour_booked", "toured", "quote_sent", "won", "lost"];
+const BOARD = [["new", "#3b5bdb"], ["contacted", "#1f9e8f"], ["tour_booked", "#7a4bc9"], ["toured", "#c99a12"], ["quote_sent", "#f08c3c"], ["won", "#2f9e44"], ["lost", "#94a3b8"]];
 const OPEN = ["new", "contacted", "tour_booked", "toured", "quote_sent", "qualified"];
 
 export default async function AdminLeadsPage({ searchParams }) {
@@ -93,25 +93,11 @@ export default async function AdminLeadsPage({ searchParams }) {
       ) : null}
 
       {board ? (
-        <div className="grid gap-3 overflow-x-auto pb-2 [grid-template-columns:repeat(7,minmax(14rem,1fr))]">
-          {BOARD.map((stage) => {
-            const items = (leads || []).filter((l) => l.status === stage || (stage === "new" && l.status === "qualified"));
-            return (
-              <div key={stage} className="grid content-start gap-2 rounded-lg bg-muted/50 p-2">
-                <div className="flex items-center justify-between px-1 text-sm font-medium">
-                  {stageLabel(stage)} <Badge variant="secondary">{items.length}</Badge>
-                </div>
-                {items.map((l) => (
-                  <Link key={l.id} href={`/admin/leads/${l.id}`} className="rounded-md border bg-card p-3 text-sm shadow-xs hover:border-primary">
-                    <div className="font-medium">{l.name}</div>
-                    <div className="text-xs text-muted-foreground">{l.company || l.phone}</div>
-                    {l.tour_at ? <div className="mt-1 text-xs">Tour {fmtDateTime(l.tour_at)}</div> : null}
-                  </Link>
-                ))}
-              </div>
-            );
-          })}
-        </div>
+        <LeadsBoard
+          canMove={can("crm.lead.update")}
+          columns={BOARD.map(([id, dot]) => ({ id, label: stageLabel(id), dot }))}
+          leads={(leads || []).map((l) => ({ id: l.id, name: l.name, status: l.status === "qualified" ? "new" : l.status, detail: l.company || l.phone, tour: l.tour_at ? fmtDateTime(l.tour_at) : null }))}
+        />
       ) : (
         <AdminDataTable
           searchPlaceholder="Search name, phone, email, company"

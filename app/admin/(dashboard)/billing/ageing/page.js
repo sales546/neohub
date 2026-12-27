@@ -16,7 +16,7 @@ function Grid({ title, groups }) {
       <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
       <CardContent>
         <Table>
-          <TableHeader><TableRow><TableHead /> {BUCKETS.map((b) => <TableHead key={b} className="text-right">{b === "current" ? "Not due" : `${b} days`}</TableHead>)}<TableHead className="text-right">Total</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead />{BUCKETS.map((b) => <TableHead key={b} className="text-right">{b === "current" ? "Not due" : `${b} days`}</TableHead>)}<TableHead className="text-right">Total</TableHead></TableRow></TableHeader>
           <TableBody>
             {groups.map((g) => (
               <TableRow key={g.key}>

@@ -1,20 +1,16 @@
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+"use client";
 
-/** Server-rendered tabs: each tab is a ?tab= link, so pages stay plain server components. */
+import { useState } from "react";
+import Link from "next/link";
+import { Seg } from "@/components/ui/dashboard-blocks";
+
+/** Each tab is a ?tab= link. The pill moves on the click; the list below dims until its rows are here. */
 export default function TabLinks({ base, tabs, active }) {
+  const [shown, setShown] = useState({ active, picked: active });
+  if (shown.active !== active) setShown({ active, picked: active });
   return (
-    <nav className="flex flex-wrap gap-1 border-b" aria-label="Sections">
-      {tabs.map(([key, label]) => (
-        <Link
-          key={key}
-          href={`${base}?tab=${key}`}
-          aria-current={active === key ? "page" : undefined}
-          className={cn("-mb-px border-b-2 px-3 py-2 text-sm", active === key ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-        >
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <div data-pending={shown.picked !== active}>
+      <Seg id="tabs" label="Sections" linkAs={Link} options={tabs.map(([id, label]) => ({ id, label, href: `${base}?tab=${id}` }))} value={shown.picked} onChange={(picked) => setShown({ active, picked })} />
+    </div>
   );
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 function Field({ id, label, children }) {
   return (
@@ -82,7 +82,7 @@ export default function BlogEditorForm({ action, post, defaults }) {
             <Field id="cover_image_url" label="Cover image URL">
               <Input id="cover_image_url" name="cover_image_url" defaultValue={values.cover_image_url} />
             </Field>
-            <Button type="submit">Save post</Button>
+            <SubmitButton >Save post</SubmitButton>
           </CardContent>
         </Card>
         <Card>

@@ -21,6 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 
 const inr = (value) =>
   value == null ? "—" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
@@ -127,10 +129,10 @@ export default async function CentrePage({ params, searchParams }) {
               <input type="hidden" name="centre_id" value={centre.id} />
               <Field id="opens_at" label="Opens"><Input id="opens_at" name="opens_at" type="time" defaultValue={centre.opens_at?.slice(0, 5) || "09:00"} /></Field>
               <Field id="closes_at" label="Closes"><Input id="closes_at" name="closes_at" type="time" defaultValue={centre.closes_at?.slice(0, 5) || "21:00"} /></Field>
-              <Label className="pb-2 font-normal"><input type="checkbox" name="is_24h" defaultChecked={centre.is_24h} className="size-4 accent-primary" /> Open 24 hours</Label>
+              <InkStrokeCheckbox name="is_24h" defaultChecked={centre.is_24h} label="Open 24 hours" />
               <Field id="lat" label="Latitude"><Input id="lat" name="lat" inputMode="decimal" defaultValue={centre.lat ?? ""} placeholder="26.8467" className="w-32" /></Field>
               <Field id="lng" label="Longitude"><Input id="lng" name="lng" inputMode="decimal" defaultValue={centre.lng ?? ""} placeholder="80.9462" className="w-32" /></Field>
-              <Button type="submit" variant="outline">Save</Button>
+              <SubmitButton variant="outline">Save</SubmitButton>
             </form>
           </CardContent>
         </Card>
@@ -161,9 +163,9 @@ export default async function CentrePage({ params, searchParams }) {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Button type="submit" variant="outline">
+                <SubmitButton variant="outline">
                   Save
-                </Button>
+                </SubmitButton>
               </form>
             ) : (
               <p className="text-sm text-muted-foreground">
@@ -230,9 +232,9 @@ export default async function CentrePage({ params, searchParams }) {
                                 ))}
                               </SelectContent>
                             </Select>
-                            <Button type="submit" variant="outline" size="sm">
+                            <SubmitButton variant="outline" size="sm">
                               Save
-                            </Button>
+                            </SubmitButton>
                           </form>
                         </TableCell>
                       ) : null}
@@ -281,9 +283,9 @@ export default async function CentrePage({ params, searchParams }) {
                           <input type="hidden" name="id" value={a.id} />
                           <input type="hidden" name="centre_id" value={centre.id} />
                           <Input name="release_reason" placeholder="Reason (optional)" className="h-8 w-40" aria-label="Release reason" />
-                          <Button type="submit" variant="outline" size="sm">
+                          <SubmitButton variant="outline" size="sm">
                             {a.starts_on > today ? "Cancel" : "End today"}
-                          </Button>
+                          </SubmitButton>
                         </form>
                       </TableCell>
                     ) : null}
@@ -322,17 +324,17 @@ export default async function CentrePage({ params, searchParams }) {
                 <Input id="alloc-seats" name="seats" type="number" min={1} defaultValue={1} />
               </Field>
               <Field id="alloc-from" label="From">
-                <Input id="alloc-from" name="starts_on" type="date" defaultValue={today} required />
+                <DateField id="alloc-from" name="starts_on" defaultValue={today} required />
               </Field>
               <Field id="alloc-to" label="To (optional)">
-                <Input id="alloc-to" name="ends_on" type="date" />
+                <DateField id="alloc-to" name="ends_on" />
               </Field>
               <Field id="alloc-rate" label="Monthly rate (₹, before GST)">
                 <Input id="alloc-rate" name="monthly_rate" type="number" min={0} step="1" />
               </Field>
-              <Button type="submit" className="justify-self-start self-end">
+              <SubmitButton className="justify-self-start self-end">
                 Allocate
-              </Button>
+              </SubmitButton>
             </form>
           ) : null}
 
@@ -399,9 +401,9 @@ export default async function CentrePage({ params, searchParams }) {
               <Field id="unit-notes" label="Notes">
                 <Input id="unit-notes" name="notes" placeholder="Window side" />
               </Field>
-              <Button type="submit" className="justify-self-start md:col-span-3 xl:col-span-6">
+              <SubmitButton className="justify-self-start md:col-span-3 xl:col-span-6">
                 Add unit
-              </Button>
+              </SubmitButton>
             </form>
           </CardContent>
         </Card>

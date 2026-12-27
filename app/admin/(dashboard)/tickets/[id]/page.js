@@ -13,6 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 
 export default async function TicketPage({ params, searchParams }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -37,7 +39,7 @@ export default async function TicketPage({ params, searchParams }) {
         actions={<>
           <StatusBadge status={t.status}>{t.status.replace(/_/g, " ")}</StatusBadge>
           {t.companies ? <Button asChild variant="outline"><Link href={`/admin/companies/${t.companies.id}?tab=tickets`}>Client</Link></Button> : null}
-          {manage && t.escalation_level < 4 && !["resolved", "closed"].includes(t.status) ? <form action={escalateTicket}><input type="hidden" name="id" value={id} /><Button type="submit" variant="outline">Escalate (L{t.escalation_level} → L{t.escalation_level + 1})</Button></form> : null}
+          {manage && t.escalation_level < 4 && !["resolved", "closed"].includes(t.status) ? <form action={escalateTicket}><input type="hidden" name="id" value={id} /><SubmitButton variant="outline">Escalate (L{t.escalation_level} → L{t.escalation_level + 1})</SubmitButton></form> : null}
         </>} />
       <Notices sp={sp} />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -60,11 +62,11 @@ export default async function TicketPage({ params, searchParams }) {
                   <Textarea name="body" rows={5} placeholder="Reply to the client, or tick 'internal' for a staff-only note." />
                   <div className="flex flex-wrap items-end gap-3">
                     {(canned || []).length ? <Field id="canned_id" label="Or a canned reply"><PickSelect id="canned_id" name="canned_id" options={canned.map((c) => [c.id, c.title])} blank="—" /></Field> : null}
-                    <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="internal" className="size-4 accent-primary" /> Internal note</label>
-                    <Button type="submit">Send</Button>
+                    <InkStrokeCheckbox name="internal" label="Internal note" />
+                    <SubmitButton >Send</SubmitButton>
                   </div>
                 </form>
-                <form action={draftReply}><input type="hidden" name="id" value={id} /><Button type="submit" variant="ghost" size="sm">Draft a reply with AI</Button></form>
+                <form action={draftReply}><input type="hidden" name="id" value={id} /><SubmitButton variant="ghost" size="sm">Draft a reply with AI</SubmitButton></form>
               </CardContent>
             </Card>
           ) : null}
@@ -90,7 +92,7 @@ export default async function TicketPage({ params, searchParams }) {
                   <Field id="priority" label="Priority"><PickSelect id="priority" name="priority" options={PRIORITIES} defaultValue={t.priority} /></Field>
                   <Field id="category_id" label="Category"><PickSelect id="category_id" name="category_id" options={(categories || []).map((c) => [c.id, c.name])} blank="Uncategorised" defaultValue={t.category_id || undefined} /></Field>
                   <Field id="assigned_to" label="Assigned to"><PickSelect id="assigned_to" name="assigned_to" options={staff.map((s) => [s.user_id, `${s.email} (${s.role})`])} blank="Unassigned" defaultValue={t.assigned_to || undefined} /></Field>
-                  <Button type="submit">Save</Button>
+                  <SubmitButton >Save</SubmitButton>
                 </form>
               </CardContent>
             </Card>

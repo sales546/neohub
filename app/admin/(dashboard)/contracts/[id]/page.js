@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
 
 const Hidden = ({ id }) => <input type="hidden" name="id" value={id} />;
 
@@ -44,16 +46,16 @@ export default async function ContractPage({ params, searchParams }) {
             <StatusBadge status={k.status} />
             <Button asChild variant="outline"><Link href={`/admin/companies/${k.company_id}`}>Client</Link></Button>
             <Button asChild variant="outline"><Link href={`/admin/print/agreement/${id}`} target="_blank">Agreement PDF</Link></Button>
-            {manage && k.status === "draft" ? <form action={activateContract}><Hidden id={id} /><Button type="submit">Activate</Button></form> : null}
-            {manage && k.ends_on && k.status !== "draft" ? <form action={renewContract}><Hidden id={id} /><Button type="submit" variant="outline">Renew</Button></form> : null}
+            {manage && k.status === "draft" ? <form action={activateContract}><Hidden id={id} /><SubmitButton >Activate</SubmitButton></form> : null}
+            {manage && k.ends_on && k.status !== "draft" ? <form action={renewContract}><Hidden id={id} /><SubmitButton variant="outline">Renew</SubmitButton></form> : null}
           </>
         }
       />
       <Notices sp={sp} />
       <StatGrid>
-        <Stat label="Monthly rate" value={inr(k.monthly_rate)} hint={`+${Number(k.escalation_pct)}% each year`} />
+        <Stat label="Monthly rate" money={k.monthly_rate} hint={`+${Number(k.escalation_pct)}% each year`} />
         <Stat label="Lock-in / notice" value={`${k.lock_in_months} mo / ${k.notice_days} d`} />
-        <Stat label="Deposit" value={inr(k.deposit_amount)} hint={k.deposit_received_on ? `Received ${fmtDate(k.deposit_received_on)}${k.deposit_refunded_on ? ` · refunded ${inr(k.deposit_refunded_amount)}` : ""}` : "Not received yet"} />
+        <Stat label="Deposit" money={k.deposit_amount} hint={k.deposit_received_on ? `Received ${fmtDate(k.deposit_received_on)}${k.deposit_refunded_on ? ` · refunded ${inr(k.deposit_refunded_amount)}` : ""}` : "Not received yet"} />
         <Stat label="Meeting credits" value={`${k.monthly_credits_hours} h / month`} />
       </StatGrid>
 
@@ -64,7 +66,7 @@ export default async function ContractPage({ params, searchParams }) {
             <form action={updateContract} className="grid gap-4 md:grid-cols-3">
               <Hidden id={id} />
               <ContractFields k={k} />
-              <Button type="submit" className="justify-self-start">Save</Button>
+              <SubmitButton className="justify-self-start">Save</SubmitButton>
             </form>
           </CardContent>
         </Card>
@@ -86,7 +88,7 @@ export default async function ContractPage({ params, searchParams }) {
                 <Hidden id={id} />
                 <Field id="unit" label="Unit"><PickSelect id="unit" name="unit_id" options={units.map((u) => [u.id, `${u.code} · ${KIND_LABELS[u.kind]} (${u.seats})`])} /></Field>
                 <Field id="seats" label="Seats"><Input id="seats" name="seats" type="number" min={1} defaultValue={k.seats} /></Field>
-                <Button type="submit" className="self-end">Allocate</Button>
+                <SubmitButton className="self-end">Allocate</SubmitButton>
               </form>
             ) : null}
           </CardContent>
@@ -105,14 +107,14 @@ export default async function ContractPage({ params, searchParams }) {
               <form action={createProforma} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
                 <Hidden id={id} />
                 <Field id="setup" label="Setup fee (optional, ₹)"><Input id="setup" name="setup_fee" type="number" min={0} /></Field>
-                <Button type="submit" variant="outline" className="self-end">Create proforma (first month + deposit)</Button>
+                <SubmitButton variant="outline" className="self-end">Create proforma (first month + deposit)</SubmitButton>
               </form>
             ) : null}
             {manage && !k.deposit_received_on && Number(k.deposit_amount) > 0 ? (
               <form action={recordDeposit} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
                 <Hidden id={id} />
-                <Field id="dep" label="Deposit received on"><Input id="dep" name="deposit_received_on" type="date" defaultValue={today} /></Field>
-                <Button type="submit" variant="outline" className="self-end">Record deposit</Button>
+                <Field id="dep" label="Deposit received on"><DateField id="dep" name="deposit_received_on" defaultValue={today} /></Field>
+                <SubmitButton variant="outline" className="self-end">Record deposit</SubmitButton>
               </form>
             ) : null}
           </CardContent>
@@ -127,9 +129,9 @@ export default async function ContractPage({ params, searchParams }) {
               <CardContent>
                 <form action={giveNotice} className="grid gap-3 sm:grid-cols-3">
                   <Hidden id={id} />
-                  <Field id="ng" label="Notice given on"><Input id="ng" name="notice_given_on" type="date" defaultValue={today} /></Field>
+                  <Field id="ng" label="Notice given on"><DateField id="ng" name="notice_given_on" defaultValue={today} /></Field>
                   <Field id="er" label="Reason"><Input id="er" name="exit_reason" /></Field>
-                  <Button type="submit" variant="outline" className="self-end">Record notice</Button>
+                  <SubmitButton variant="outline" className="self-end">Record notice</SubmitButton>
                 </form>
               </CardContent>
             </Card>
@@ -140,7 +142,7 @@ export default async function ContractPage({ params, searchParams }) {
               <form action={endContract} className="grid gap-3 sm:grid-cols-2">
                 <Hidden id={id} />
                 <Field id="dd" label="Deposit deductions (₹)"><Input id="dd" name="deposit_deductions" type="number" min={0} defaultValue={0} /></Field>
-                <Button type="submit" variant="destructive" className="self-end">End contract</Button>
+                <ConfirmSubmit variant="destructive" className="self-end" title="End this contract?" description="The units become free and the deposit refund is recorded. This cannot be undone." confirmLabel="End contract">End contract</ConfirmSubmit>
               </form>
             </CardContent>
           </Card>

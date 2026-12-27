@@ -9,6 +9,8 @@ import PageHeader from "@/components/admin/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 
 export default async function ChecklistsPage({ searchParams }) {
   const sp = await searchParams;
@@ -46,7 +48,7 @@ export default async function ChecklistsPage({ searchParams }) {
                   <form action={saveRun} className="grid gap-2">
                     <input type="hidden" name="checklist_id" value={l.id} /><input type="hidden" name="day" value={day} />
                     {l.items.map((item) => (
-                      <label key={item} className="flex items-center gap-2 text-sm"><input type="checkbox" name="item" value={item} defaultChecked={run?.done_items?.includes(item)} className="size-4 accent-primary" /> {item}</label>
+                      <InkStrokeCheckbox key={item} name="item" value={item} defaultChecked={run?.done_items?.includes(item)} label={item} />
                     ))}
                     {l.needs_photo ? (
                       <div className="flex items-center gap-3 text-sm">
@@ -54,7 +56,7 @@ export default async function ChecklistsPage({ searchParams }) {
                         {run?.photo_path ? <a className="text-primary" href={`/api/files?bucket=centre-files&path=${encodeURIComponent(run.photo_path)}`} target="_blank" rel="noreferrer">View photo</a> : null}
                       </div>
                     ) : null}
-                    {can("checklists.run") ? <Button type="submit" size="sm" className="justify-self-start">Save</Button> : null}
+                    {can("checklists.run") ? <SubmitButton size="sm" className="justify-self-start">Save</SubmitButton> : null}
                   </form>
                 </CardContent>
               </Card>

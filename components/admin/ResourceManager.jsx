@@ -11,9 +11,12 @@ import StatusBadge from "@/components/admin/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
 import { Textarea } from "@/components/ui/textarea";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
 
 function cell(row, [key, , format], refs, centresById, rsvps) {
   const v = row[key];
@@ -40,12 +43,12 @@ function Input_({ field, value, centres }) {
     case "textarea": return <Textarea {...common} defaultValue={value ?? ""} rows={3} />;
     case "list": return <Textarea {...common} defaultValue={(value || []).join("\n")} rows={5} />;
     case "number": return <Input {...common} type="number" step="any" min={0} defaultValue={value ?? ""} />;
-    case "date": return <Input {...common} type="date" defaultValue={value ?? ""} />;
+    case "date": return <DateField {...common} defaultValue={value ?? ""} />;
     case "time": return <Input {...common} type="time" defaultValue={value ? String(value).slice(0, 5) : ""} />;
     case "datetime": return <Input {...common} type="datetime-local" defaultValue={toISTInput(value)} />;
     case "email": return <Input {...common} type="email" defaultValue={value ?? ""} />;
     case "checkbox":
-      return <input id={id} name={field.name} type="checkbox" defaultChecked={value ?? field.default ?? false} className="size-4 accent-primary" />;
+      return <InkStrokeCheckbox id={id} name={field.name} defaultChecked={value ?? field.default ?? false} />;
     case "select": return <PickSelect id={id} name={field.name} options={field.options} defaultValue={value ?? undefined} />;
     case "ref": return <PickSelect id={id} name={field.name} options={field.refOptions} blank={field.blank || "None"} defaultValue={value ?? undefined} />;
     case "centre": return <PickSelect id={id} name={field.name} options={centreOptions(centres)} blank={field.blank} defaultValue={value ?? undefined} />;
@@ -126,9 +129,9 @@ export default async function ResourceManager({ resource, searchParams }) {
                           <form action={deleteResource}>
                             <input type="hidden" name="_resource" value={resource} />
                             <input type="hidden" name="_id" value={row.id} />
-                            <Button type="submit" variant="ghost" size="sm" className="text-destructive">
+                            <ConfirmSubmit variant="ghost" size="sm" className="text-destructive" title="Delete this entry?" description="It cannot be brought back." confirmLabel="Delete">
                               Delete
-                            </Button>
+                            </ConfirmSubmit>
                           </form>
                         </div>
                       </TableCell>
@@ -169,9 +172,9 @@ export default async function ResourceManager({ resource, searchParams }) {
                   <Input_ field={field} value={editing?.[field.name]} centres={centres} />
                 </Field>
               ))}
-              <Button type="submit" className="justify-self-start md:col-span-2 xl:col-span-3">
+              <SubmitButton className="justify-self-start md:col-span-2 xl:col-span-3">
                 {editing ? "Save changes" : "Add"}
-              </Button>
+              </SubmitButton>
             </form>
           </CardContent>
         </Card>

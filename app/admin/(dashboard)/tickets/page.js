@@ -10,7 +10,7 @@ import TabLinks from "@/components/admin/TabLinks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
 
 const TABS = [["open", "Open"], ["mine", "Assigned to me"], ["breached", "SLA breached"], ["waiting", "Waiting on client"], ["done", "Resolved"]];
 const SLA_TONE = { breached: "destructive", warning: "secondary", ok: "outline", met: "outline", none: "outline" };
@@ -61,7 +61,7 @@ export default async function TicketsPage({ searchParams }) {
                     <TableCell className="capitalize">{t.priority}</TableCell>
                     <TableCell><StatusBadge status={t.status}>{t.status.replace(/_/g, " ")}</StatusBadge></TableCell>
                     <TableCell>{t.sla === "none" ? "—" : <Badge variant={SLA_TONE[t.sla]}>{t.sla}</Badge>}</TableCell>
-                    <TableCell className="text-xs">{fmtDateTime(t.created_at)}</TableCell>
+                    <TableCell sort={t.created_at}>{fmtDateTime(t.created_at)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

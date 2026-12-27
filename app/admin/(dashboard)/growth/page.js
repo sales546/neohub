@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 const FILTERS = [
   {
@@ -96,13 +97,13 @@ export default async function AdminGrowthPage({ searchParams }) {
         actions={
           <>
             <form action={pingIndexNow}>
-              <Button type="submit">Ping IndexNow</Button>
+              <SubmitButton >Ping IndexNow</SubmitButton>
             </form>
             {search.configured ? (
               <form action={refreshSearchData}>
-                <Button type="submit" variant="outline">
+                <SubmitButton variant="outline">
                   Refresh search data
-                </Button>
+                </SubmitButton>
               </form>
             ) : null}
           </>

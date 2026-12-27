@@ -10,6 +10,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
 
 const FILTERS = [
   {
@@ -115,9 +116,9 @@ export default async function AdminBlogsPage({ searchParams }) {
                     </Button>
                     <form action={softDeleteBlogPost}>
                       <input type="hidden" name="id" value={post.id} />
-                      <Button type="submit" variant="destructive" size="sm">
+                      <ConfirmSubmit variant="destructive" size="sm" title={`Delete “${post.title}”?`} description="The post is taken off the website and out of this list." confirmLabel="Delete post">
                         Delete
-                      </Button>
+                      </ConfirmSubmit>
                     </form>
                   </div>
                 </TableCell>

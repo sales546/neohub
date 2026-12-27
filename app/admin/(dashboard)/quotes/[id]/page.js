@@ -14,12 +14,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
 
 function Step({ id, to, children, variant = "default" }) {
   return (
     <form action={moveQuote}>
       <input type="hidden" name="id" value={id} /><input type="hidden" name="to" value={to} />
-      <Button type="submit" variant={variant}>{children}</Button>
+      <SubmitButton variant={variant}>{children}</SubmitButton>
     </form>
   );
 }
@@ -74,7 +76,7 @@ export default async function QuotePage({ params, searchParams }) {
                     {editable ? (
                       <form action={removeQuoteItem}>
                         <input type="hidden" name="id" value={id} /><input type="hidden" name="index" value={i} />
-                        <Button type="submit" variant="ghost" size="sm" className="text-destructive">Remove</Button>
+                        <ConfirmSubmit variant="ghost" size="sm" className="text-destructive" title={`Remove ${item.description}?`} description="The item is taken off this quote." confirmLabel="Remove item">Remove</ConfirmSubmit>
                       </form>
                     ) : null}
                   </TableCell>
@@ -95,7 +97,7 @@ export default async function QuotePage({ params, searchParams }) {
               <Field id="desc" label="Description (custom)"><Input id="desc" name="description" placeholder="Setup fee, parking…" /></Field>
               <Field id="seats" label="Seats"><Input id="seats" name="seats" type="number" min={1} defaultValue={1} /></Field>
               <Field id="rate" label="Monthly rate (₹)" hint="Blank uses the unit's rate."><Input id="rate" name="rate" type="number" min={0} /></Field>
-              <Button type="submit" className="self-end">Add item</Button>
+              <SubmitButton className="self-end">Add item</SubmitButton>
             </form>
           ) : null}
         </CardContent>
@@ -108,9 +110,9 @@ export default async function QuotePage({ params, searchParams }) {
             <form action={saveQuoteTerms} className="grid gap-4 md:grid-cols-3">
               <input type="hidden" name="id" value={id} />
               <Field id="disc" label="Discount %"><Input id="disc" name="discount_pct" type="number" min={0} max={100} step="0.5" defaultValue={q.discount_pct} /></Field>
-              <Field id="valid" label="Valid until"><Input id="valid" name="valid_until" type="date" defaultValue={q.valid_until || ""} /></Field>
+              <Field id="valid" label="Valid until"><DateField id="valid" name="valid_until" defaultValue={q.valid_until || ""} /></Field>
               <Field id="notes" label="Notes on the quote" className="md:col-span-3"><Textarea id="notes" name="notes" rows={3} defaultValue={q.notes || ""} /></Field>
-              <Button type="submit" variant="outline" className="justify-self-start">Save terms</Button>
+              <SubmitButton variant="outline" className="justify-self-start">Save terms</SubmitButton>
             </form>
           </CardContent>
         </Card>

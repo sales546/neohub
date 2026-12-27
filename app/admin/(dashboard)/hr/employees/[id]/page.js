@@ -7,9 +7,9 @@ import { savePrivate, updateEmployee } from "../../actions";
 import EmployeeFields from "../../EmployeeFields";
 import { Field, Notices } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
 
 export default async function EmployeePage({ params, searchParams }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -39,9 +39,9 @@ export default async function EmployeePage({ params, searchParams }) {
               <input type="hidden" name="id" value={id} />
               <fieldset disabled={!manage} className="contents">
                 <EmployeeFields e={e} centres={centres} people={people || []} vendors={vendors || []} />
-                <Field id="exited_on" label="Exit date"><Input id="exited_on" name="exited_on" type="date" defaultValue={e.exited_on || ""} /></Field>
+                <Field id="exited_on" label="Exit date"><DateField id="exited_on" name="exited_on" defaultValue={e.exited_on || ""} /></Field>
               </fieldset>
-              {manage ? <Button type="submit" className="sm:col-span-2 sm:justify-self-start">Save</Button> : null}
+              {manage ? <SubmitButton className="sm:col-span-2 sm:justify-self-start">Save</SubmitButton> : null}
             </form>
           </CardContent>
         </Card>
@@ -58,7 +58,7 @@ export default async function EmployeePage({ params, searchParams }) {
                   <Field id="pan" label="PAN"><Input id="pan" name="pan" defaultValue={priv?.pan || ""} /></Field>
                   <Field id="aadhaar_last4" label="Aadhaar (last 4 only)"><Input id="aadhaar_last4" name="aadhaar_last4" maxLength={4} inputMode="numeric" defaultValue={priv?.aadhaar_last4 || ""} /></Field>
                 </fieldset>
-                {manage ? <Button type="submit" className="sm:col-span-2 sm:justify-self-start">Save private details</Button> : null}
+                {manage ? <SubmitButton className="sm:col-span-2 sm:justify-self-start">Save private details</SubmitButton> : null}
               </form>
             </CardContent>
           </Card>

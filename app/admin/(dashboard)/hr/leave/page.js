@@ -4,10 +4,10 @@ import { decideLeave } from "../actions";
 import { Notices } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
 import { notFound } from "next/navigation";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function LeavePage({ searchParams }) {
   const sp = await searchParams;
@@ -20,7 +20,7 @@ export default async function LeavePage({ searchParams }) {
     <TableRow>
       <TableCell className="font-medium">{l.employees?.name}</TableCell>
       <TableCell>{l.leave_types?.name}{l.leave_types?.is_paid ? "" : " (unpaid)"}</TableCell>
-      <TableCell>{fmtDate(l.starts_on)}{l.ends_on !== l.starts_on ? ` – ${fmtDate(l.ends_on)}` : ""}</TableCell>
+      <TableCell sort={l.starts_on}>{fmtDate(l.starts_on)}{l.ends_on !== l.starts_on ? ` – ${fmtDate(l.ends_on)}` : ""}</TableCell>
       <TableCell>{Number(l.days)}</TableCell>
       <TableCell className="max-w-64 whitespace-normal text-sm">{l.reason || "—"}</TableCell>
       <TableCell className="text-right">
@@ -28,14 +28,14 @@ export default async function LeavePage({ searchParams }) {
           <div className="flex justify-end gap-2">
             {["approved", "rejected"].map((s) => (
               <form key={s} action={decideLeave}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="status" value={s} />
-                <Button type="submit" size="sm" variant={s === "approved" ? "default" : "outline"}>{s === "approved" ? "Approve" : "Reject"}</Button></form>
+                <SubmitButton size="sm" variant={s === "approved" ? "default" : "outline"}>{s === "approved" ? "Approve" : "Reject"}</SubmitButton></form>
             ))}
           </div>
         ) : <StatusBadge status={l.status}>{l.status}</StatusBadge>}
       </TableCell>
     </TableRow>
   );
-  const head = <TableHeader><TableRow><TableHead>Employee</TableHead><TableHead>Type</TableHead><TableHead>Dates</TableHead><TableHead>Days</TableHead><TableHead>Reason</TableHead><TableHead /></TableRow></TableHeader>;
+  const head = <TableHeader><TableRow><TableHead>Employee</TableHead><TableHead>Type</TableHead><TableHead>Dates</TableHead><TableHead>Days</TableHead><TableHead>Reason</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>;
   return (
     <>
       <PageHeader title="Leave" description="Requests waiting on you, then the history." />

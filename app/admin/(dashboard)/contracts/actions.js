@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/admin";
 import { back, friendly, isDate, isId, num, optText, text } from "@/lib/admin/form";
 import { createDraftInvoice } from "@/lib/admin/invoices";
@@ -40,7 +39,7 @@ export async function createContract(fd) {
     ...row, company_id: company, centre_id: isId(centre) ? centre : c?.centre_id, quote_id: isId(quote) ? quote : null,
   }).select("id").single();
   if (error) back(`/admin/contracts/new?company=${company}`, friendly(error));
-  redirect(path(data.id));
+  back(path(data.id));
 }
 
 export async function updateContract(fd) {
@@ -139,7 +138,7 @@ export async function renewContract(fd) {
     notes: `Renewal of contract from ${k.starts_on}`,
   }).select("id").single();
   if (error) back(path(id), friendly(error));
-  redirect(path(data.id));
+  back(path(data.id));
 }
 
 /** Proforma for a new client: first month (prorated) + security deposit (no GST). */
@@ -160,5 +159,5 @@ export async function createProforma(fd) {
     periodStart: k.starts_on > p.start ? k.starts_on : p.start, periodEnd: p.end, lines, notes: `Proforma for ${planLabel(k.plan)} from ${k.starts_on}`,
   });
   if (res.error) back(path(id), friendly(res.error));
-  redirect(`/admin/billing/${res.id}`);
+  back(`/admin/billing/${res.id}`);
 }

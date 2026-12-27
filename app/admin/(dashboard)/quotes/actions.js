@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/admin";
 import { back, friendly, isDate, isId, num, optText, text } from "@/lib/admin/form";
 import { getSettings } from "@/lib/admin/settings";
@@ -22,7 +21,7 @@ export async function createQuote(fd) {
     valid_until: addDays(todayISTDate(), 15),
   }).select("id").single();
   if (error) back("/admin/quotes/new", friendly(error));
-  redirect(path(data.id));
+  back(path(data.id));
 }
 
 async function load(supabase, id) {

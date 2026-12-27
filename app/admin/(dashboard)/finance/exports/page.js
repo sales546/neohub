@@ -5,8 +5,9 @@ import { inr } from "@/lib/billing";
 import PageHeader from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import FilterForm from "@/components/admin/FilterForm";
+import { MonthSelect } from "@/components/admin/FormBits";
 
 function Summary({ title, rows }) {
   return (
@@ -36,7 +37,7 @@ export default async function ExportsPage({ searchParams }) {
           <Button asChild variant="outline"><a href={`/admin/finance/exports/download?kind=sales&month=${month}`}>Sales register (CSV)</a></Button>
           <Button asChild variant="outline"><a href={`/admin/finance/exports/download?kind=gstr1&month=${month}`}>GSTR-1 summary (CSV)</a></Button>
         </>} />
-      <form className="flex gap-2"><Input type="month" name="month" defaultValue={month} className="w-44" aria-label="Month" /><Button type="submit" variant="outline">Show</Button></form>
+      <FilterForm><MonthSelect value={month} /></FilterForm>
       <Summary title="B2B (registered clients)" rows={summary.b2b} />
       <Summary title="B2C (unregistered, by place of supply)" rows={summary.b2c} />
       <Summary title="Credit notes" rows={summary.notes} />

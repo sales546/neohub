@@ -4,8 +4,8 @@ import { createCompany } from "../actions";
 import CompanyFields from "../CompanyFields";
 import { Notices } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function NewCompanyPage({ searchParams }) {
   const sp = await searchParams;
@@ -19,7 +19,7 @@ export default async function NewCompanyPage({ searchParams }) {
         <CardContent>
           <form action={createCompany} className="grid gap-4 md:grid-cols-2">
             <CompanyFields centres={centres} />
-            <Button type="submit" className="justify-self-start">Add client</Button>
+            <SubmitButton className="justify-self-start">Add client</SubmitButton>
           </form>
         </CardContent>
       </Card>

@@ -1,22 +1,26 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useSyncExternalStore } from "react";
+import { ThemeToggle as Toggle } from "@/components/ui/dashboard-shell";
+
+// The "dark" class on <html> is the source of truth; the script in app/admin/layout.js sets it before paint.
+function watch(onChange) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
 
 export default function ThemeToggle() {
-  function toggle() {
-    const dark = document.documentElement.classList.toggle("dark");
+  const dark = useSyncExternalStore(watch, () => document.documentElement.classList.contains("dark"), () => false);
+
+  function change(next) {
+    document.documentElement.classList.toggle("dark", next);
     try {
-      localStorage.setItem("nh-theme", dark ? "dark" : "light");
+      localStorage.setItem("nh-theme", next ? "dark" : "light");
     } catch {
       // private mode: the choice just won't persist
     }
   }
 
-  return (
-    <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label="Toggle dark mode">
-      <Sun className="dark:hidden" />
-      <Moon className="hidden dark:block" />
-    </Button>
-  );
+  return <Toggle dark={dark} onChange={change} />;
 }

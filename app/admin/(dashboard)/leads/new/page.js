@@ -4,10 +4,10 @@ import { LEAD_SOURCES } from "@/lib/admin/leads";
 import { createLead } from "../actions";
 import { Field, Notices, PickSelect, centreOptions } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function NewLeadPage({ searchParams }) {
   const sp = await searchParams;
@@ -28,7 +28,7 @@ export default async function NewLeadPage({ searchParams }) {
             <Field id="centre" label="Interested centre"><PickSelect id="centre" name="centre_id" options={centreOptions(centres)} blank="Not decided" /></Field>
             <Field id="seats" label="Seats needed"><Input id="seats" name="seats_needed" type="number" min={1} /></Field>
             <Field id="subject" label="Requirement" className="md:col-span-2"><Textarea id="subject" name="subject" rows={3} /></Field>
-            <Button type="submit" className="justify-self-start">Add lead</Button>
+            <SubmitButton className="justify-self-start">Add lead</SubmitButton>
           </form>
         </CardContent>
       </Card>

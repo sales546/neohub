@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/admin";
 import { back, friendly, isEmail, isId, optText, text } from "@/lib/admin/form";
 import { CONTACT_ROLES, DOC_KINDS, ONBOARDING_ITEMS } from "@/lib/admin/onboarding";
@@ -36,7 +35,7 @@ export async function createCompany(fd) {
   if (typeof row === "string") back("/admin/companies/new", row);
   const { data, error } = await supabase.from("companies").insert(row).select("id").single();
   if (error) back("/admin/companies/new", friendly(error));
-  redirect(page(data.id));
+  back(page(data.id));
 }
 
 export async function updateCompany(fd) {

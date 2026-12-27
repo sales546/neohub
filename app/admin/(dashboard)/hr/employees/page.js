@@ -7,9 +7,9 @@ import EmployeeFields from "../EmployeeFields";
 import { Notices } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function EmployeesPage({ searchParams }) {
   const sp = await searchParams;
@@ -47,7 +47,7 @@ export default async function EmployeesPage({ searchParams }) {
           <CardContent>
             <form action={createEmployee} className="grid gap-3 md:grid-cols-4">
               <EmployeeFields centres={centres} people={people || []} vendors={vendors || []} />
-              <Button type="submit" className="md:col-span-4 md:justify-self-start">Add</Button>
+              <SubmitButton className="md:col-span-4 md:justify-self-start">Add</SubmitButton>
             </form>
           </CardContent>
         </Card>

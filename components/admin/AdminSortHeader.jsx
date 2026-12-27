@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
+import LinkPending from "@/components/admin/LinkPending";
 import { TableHead } from "@/components/ui/table";
 import { withParams } from "@/lib/admin/listParams";
 
@@ -15,6 +16,7 @@ export default function AdminSortHeader({ label, column, currentSort, currentDir
       >
         {label}
         {active ? <Arrow className="size-3.5" aria-hidden="true" /> : null}
+        <LinkPending />
       </Link>
     </TableHead>
   );

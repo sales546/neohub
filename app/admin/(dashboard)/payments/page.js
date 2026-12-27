@@ -7,9 +7,9 @@ import { markTdsCertificate } from "./actions";
 import { Notices, Stat, StatGrid } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
 import TabLinks from "@/components/admin/TabLinks";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/rich-table";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 const TABS = [["received", "Payments received"], ["tds", "TDS ledger"]];
 const quarter = (d) => { const m = Number(d.slice(5, 7)); const y = Number(d.slice(0, 4)); const fy = m >= 4 ? y : y - 1; return `FY${String(fy).slice(2)}-${String(fy + 1).slice(2)} Q${m >= 4 ? Math.ceil((m - 3) / 3) : 4}`; };
@@ -31,10 +31,10 @@ export default async function PaymentsPage({ searchParams }) {
       <PageHeader title="Payments & TDS" description="Money received against invoices, and TDS clients deducted. Collect Form 16A for every quarter." />
       <Notices sp={sp} />
       <StatGrid>
-        <Stat label="Collected this month" value={inr(cash.filter((p) => p.paid_on.startsWith(month)).reduce((s, p) => s + Number(p.amount), 0))} />
-        <Stat label="TDS deducted (all time)" value={inr((data || []).reduce((s, p) => s + Number(p.tds_amount), 0))} />
+        <Stat label="Collected this month" money={cash.filter((p) => p.paid_on.startsWith(month)).reduce((s, p) => s + Number(p.amount), 0)} />
+        <Stat label="TDS deducted (all time)" money={(data || []).reduce((s, p) => s + Number(p.tds_amount), 0)} />
         <Stat label="TDS certificates pending" value={pending.length} hint={inr(pending.reduce((s, p) => s + Number(p.tds_amount), 0))} />
-        <Stat label="Online (Razorpay)" value={inr(cash.filter((p) => p.method === "razorpay").reduce((s, p) => s + Number(p.amount), 0))} />
+        <Stat label="Online (Razorpay)" money={cash.filter((p) => p.method === "razorpay").reduce((s, p) => s + Number(p.amount), 0)} />
       </StatGrid>
       <TabLinks base="/admin/payments" tabs={TABS} active={tab} />
       <Card>
@@ -54,7 +54,7 @@ export default async function PaymentsPage({ searchParams }) {
                         <TableCell className="text-right tabular-nums">{inr(p.tds_amount)}</TableCell>
                         <TableCell>
                           {p.tds_certificate_received ? "Received" : can("payments.manage") ? (
-                            <form action={markTdsCertificate}><input type="hidden" name="id" value={p.id} /><Button size="sm" variant="outline" type="submit">Mark received</Button></form>
+                            <form action={markTdsCertificate}><input type="hidden" name="id" value={p.id} /><SubmitButton size="sm" variant="outline">Mark received</SubmitButton></form>
                           ) : "Pending"}
                         </TableCell>
                       </>

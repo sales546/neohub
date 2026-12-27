@@ -9,6 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
+import FilterForm from "@/components/admin/FilterForm";
+import BookingsCalendar from "./BookingsCalendar";
+
+const istDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const istClock = (iso) => new Date(iso).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
 
 export default async function BookingsPage({ searchParams }) {
   const sp = await searchParams;
@@ -20,25 +28,38 @@ export default async function BookingsPage({ searchParams }) {
   const [{ data: rooms }, { data: bookings }, { data: companies }] = centre ? await Promise.all([
     supabase.from("inventory_units").select("id, code, kind, seats, hourly_rate").eq("centre_id", centre.id).in("kind", ["meeting_room", "conference_hall"]).neq("status", "blocked").order("code"),
     supabase.from("bookings").select("*, companies(legal_name)").eq("centre_id", centre.id).neq("status", "cancelled")
-      .gte("starts_at", `${day}T00:00:00+05:30`).lt("starts_at", `${addDays(day, 1)}T00:00:00+05:30`).order("starts_at"),
+      .gte("starts_at", `${addDays(`${day.slice(0, 7)}-01`, -7)}T00:00:00+05:30`).lt("starts_at", `${addDays(`${day.slice(0, 7)}-01`, 45)}T00:00:00+05:30`).order("starts_at"),
     supabase.from("companies").select("id, legal_name").eq("centre_id", centre.id).neq("status", "exited").order("legal_name"),
   ]) : [{ data: [] }, { data: [] }, { data: [] }];
   return (
     <>
       <PageHeader title="Room bookings" description="Meeting rooms by day. Client bookings use their monthly credit hours first; the rest are billed as add-ons." />
       <Notices sp={sp} />
-      <form className="flex flex-wrap items-end gap-2">
-        <PickSelect id="centre" name="centre" options={centreOptions(centres)} defaultValue={centre?.id} label="Centre" />
-        <Input type="date" name="day" defaultValue={day} className="w-44" aria-label="Day" />
-        <Button type="submit" variant="outline">Show</Button>
+      <FilterForm className="items-end">
+        <PickSelect id="centre" name="centre" options={centreOptions(centres)} defaultValue={centre?.id} label="Centre" className="w-full sm:w-64" />
+        <DateField name="day" defaultValue={day} required className="w-52" label="Day" />
         <Button asChild variant="ghost"><Link href={`/admin/bookings?day=${addDays(day, -1)}&centre=${centre?.id || ""}`}>← Day</Link></Button>
         <Button asChild variant="ghost"><Link href={`/admin/bookings?day=${addDays(day, 1)}&centre=${centre?.id || ""}`}>Day →</Link></Button>
-      </form>
+      </FilterForm>
       {!(rooms || []).length ? <p className="text-sm text-muted-foreground">No meeting rooms at this centre. Add them under Locations → inventory.</p> : (
         <>
+          <BookingsCalendar
+            day={day}
+            today={todayISTDate()}
+            centre={centre.id}
+            events={(bookings || []).map((b) => ({
+              id: b.id,
+              date: istDay(b.starts_at),
+              from: istClock(b.starts_at),
+              to: istClock(b.ends_at),
+              title: b.companies?.legal_name || b.guest_name || "Guest",
+              kind: b.companies ? "client" : "guest",
+              extra: rooms.find((r) => r.id === b.inventory_unit_id)?.code,
+            }))}
+          />
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {rooms.map((r) => {
-              const mine = (bookings || []).filter((b) => b.inventory_unit_id === r.id);
+              const mine = (bookings || []).filter((b) => b.inventory_unit_id === r.id && istDay(b.starts_at) === day);
               return (
                 <Card key={r.id}>
                   <CardHeader><CardTitle>{r.code}</CardTitle><p className="text-xs text-muted-foreground">{r.seats} seats{r.hourly_rate ? ` · ${inr(r.hourly_rate)}/hr` : ""}</p></CardHeader>
@@ -46,7 +67,7 @@ export default async function BookingsPage({ searchParams }) {
                     {mine.length ? mine.map((b) => (
                       <div key={b.id} className="flex items-center justify-between gap-2 rounded border p-2">
                         <span><strong>{fmtTime(b.starts_at)}–{fmtTime(b.ends_at)}</strong> · {b.companies?.legal_name || b.guest_name}{Number(b.credits_hours) ? " · credits" : Number(b.amount) ? ` · ${inr(b.amount)}` : ""}</span>
-                        {!b.invoice_id ? <form action={cancelBooking}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="ret" value={ret} /><Button type="submit" size="sm" variant="ghost">Cancel</Button></form> : null}
+                        {!b.invoice_id ? <form action={cancelBooking}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="ret" value={ret} /><ConfirmSubmit size="sm" variant="ghost" title="Cancel this booking?" description="The room becomes free again." confirmLabel="Cancel booking" cancelLabel="Keep it">Cancel</ConfirmSubmit></form> : null}
                       </div>
                     )) : <p className="text-muted-foreground">Free all day.</p>}
                   </CardContent>
@@ -65,8 +86,8 @@ export default async function BookingsPage({ searchParams }) {
                 <Field id="company_id" label="Client"><PickSelect id="company_id" name="company_id" options={(companies || []).map((c) => [c.id, c.legal_name])} blank="Guest (not a client)" /></Field>
                 <Field id="guest_name" label="Guest name"><Input id="guest_name" name="guest_name" /></Field>
                 <Field id="guest_phone" label="Guest phone"><Input id="guest_phone" name="guest_phone" /></Field>
-                <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="use_credits" defaultChecked className="size-4 accent-primary" /> Use client credits</label>
-                <Button type="submit" className="self-end">Book</Button>
+                <InkStrokeCheckbox name="use_credits" defaultChecked label="Use client credits" className="self-end" />
+                <SubmitButton className="self-end">Book</SubmitButton>
               </form>
             </CardContent>
           </Card>

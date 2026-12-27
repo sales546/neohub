@@ -4,8 +4,8 @@ import { toggleRule } from "../settings/actions";
 import { Notices } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function AutomationPage({ searchParams }) {
   const sp = await searchParams;
@@ -25,7 +25,7 @@ export default async function AutomationPage({ searchParams }) {
             <CardContent className="flex items-center justify-between gap-4 text-xs text-muted-foreground">
               <span>{r.last_run_at ? `Last run ${fmtDateTime(r.last_run_at)} · ${r.last_result}` : "Not run yet"}</span>
               <form action={toggleRule}><input type="hidden" name="key" value={r.key} /><input type="hidden" name="on" value={r.enabled ? "0" : "1"} />
-                <Button type="submit" size="sm" variant="outline">{r.enabled ? "Turn off" : "Turn on"}</Button></form>
+                <SubmitButton size="sm" variant="outline">{r.enabled ? "Turn off" : "Turn on"}</SubmitButton></form>
             </CardContent>
           </Card>
         ))}

@@ -2,9 +2,9 @@ import { requirePermission } from "@/lib/admin";
 import { createManualInvoice } from "../actions";
 import { Field, Notices, PickSelect } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function NewInvoicePage({ searchParams }) {
   const sp = await searchParams;
@@ -22,7 +22,7 @@ export default async function NewInvoicePage({ searchParams }) {
             <Field id="t" label="GST"><PickSelect id="t" name="taxable" options={[["on", "Taxable (GST added)"], ["off", "Not taxable (deposit)"]]} /></Field>
             <Field id="d" label="Description" className="md:col-span-2"><Input id="d" name="description" required /></Field>
             <Field id="a" label="Amount before GST (₹)"><Input id="a" name="amount" type="number" min={0} step="0.01" required /></Field>
-            <Button type="submit" className="justify-self-start">Create draft</Button>
+            <SubmitButton className="justify-self-start">Create draft</SubmitButton>
           </form>
         </CardContent>
       </Card>

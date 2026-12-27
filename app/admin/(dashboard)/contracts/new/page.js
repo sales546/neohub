@@ -5,8 +5,8 @@ import { createContract } from "../actions";
 import ContractFields from "../ContractFields";
 import { Field, Notices, PickSelect, centreOptions } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { SubmitButton } from "@/components/ui/form-fields";
 
 export default async function NewContractPage({ searchParams }) {
   const sp = await searchParams;
@@ -30,7 +30,7 @@ export default async function NewContractPage({ searchParams }) {
             <Field id="centre" label="Centre"><PickSelect id="centre" name="centre_id" options={centreOptions(centres)} defaultValue={quote?.centre_id || (companies || []).find((c) => c.id === companyId)?.centre_id || centres[0]?.id} /></Field>
             <div />
             <ContractFields k={prefill} />
-            <Button type="submit" className="justify-self-start">Save draft</Button>
+            <SubmitButton className="justify-self-start">Save draft</SubmitButton>
           </form>
         </CardContent>
       </Card>

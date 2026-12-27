@@ -4,12 +4,12 @@ import { thisMonthIST } from "@/lib/admin/time";
 import { contractLines, inr, monthPeriod } from "@/lib/billing";
 import { getSettings } from "@/lib/admin/settings";
 import { runBilling } from "../actions";
-import { Field, Notices } from "@/components/admin/FormBits";
+import { Field, Notices, MonthSelect } from "@/components/admin/FormBits";
 import PageHeader from "@/components/admin/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SubmitButton } from "@/components/ui/form-fields";
+import FilterForm from "@/components/admin/FilterForm";
 
 export default async function BillingRunPage({ searchParams }) {
   const sp = await searchParams;
@@ -32,10 +32,9 @@ export default async function BillingRunPage({ searchParams }) {
       <Card>
         <CardHeader><CardTitle>Preview for {month}</CardTitle><CardDescription>Prorated for mid-month joins and exits; yearly escalation applied. Last month’s paid room bookings are added.</CardDescription></CardHeader>
         <CardContent className="grid gap-6">
-          <form className="flex items-end gap-3">
-            <Field id="m" label="Month"><Input id="m" name="month" type="month" defaultValue={month} /></Field>
-            <Button type="submit" variant="outline">Preview</Button>
-          </form>
+          <FilterForm submit="Preview" className="items-end">
+            <Field id="m" label="Month"><MonthSelect id="m" value={month} /></Field>
+          </FilterForm>
           <Table>
             <TableHeader><TableRow><TableHead>Client</TableHead><TableHead>Centre</TableHead><TableHead className="text-right">Before GST</TableHead><TableHead>State</TableHead></TableRow></TableHeader>
             <TableBody>
@@ -51,7 +50,7 @@ export default async function BillingRunPage({ searchParams }) {
           </Table>
           <form action={runBilling}>
             <input type="hidden" name="month" value={month} />
-            <Button type="submit" disabled={!preview.length}>Create drafts for {month}</Button>
+            <SubmitButton disabled={!preview.length}>Create drafts for {month}</SubmitButton>
           </form>
         </CardContent>
       </Card>

@@ -2,7 +2,12 @@
 const nextConfig = {
   poweredByHeader: false,
   // Client documents are uploaded through server actions; Vercel caps request bodies at 4.5 MB.
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+    // A page opened in the last minute, or preloaded in the last three, opens without asking the server.
+    // Saving anything clears this at once; a colleague's change can show that much later.
+    staleTimes: { dynamic: 60, static: 180 },
+  },
   trailingSlash: false,
   compress: true,
   images: {

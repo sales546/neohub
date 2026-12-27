@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import AnimatedSelect from "@/components/ui/animated-select";
 
 export default function AdminTableToolbar({
   searchPlaceholder = "Search",
@@ -14,6 +14,7 @@ export default function AdminTableToolbar({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [pending, start] = useTransition();
   const [query, setQuery] = useState(searchParams.get(searchParam) || "");
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function AdminTableToolbar({
     mutate(next);
     next.delete("page");
     const qs = next.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    start(() => router.push(qs ? `${pathname}?${qs}` : pathname));
   }
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function AdminTableToolbar({
   }, [query]);
 
   return (
-    <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center">
+    <div data-pending={pending} className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center">
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -56,27 +57,19 @@ export default function AdminTableToolbar({
       </div>
       <div className="flex flex-wrap gap-2 sm:ml-auto">
         {filters.map((filter) => (
-          <Select
+          <AnimatedSelect
             key={filter.name}
+            ariaLabel={filter.label}
             value={searchParams.get(filter.name) || filter.defaultValue || "all"}
-            onValueChange={(value) =>
+            options={filter.options}
+            className="w-44 max-w-none [&>button]:h-9 [&>button]:shadow-none"
+            onChange={(value) =>
               replaceParams((next) => {
                 if (!value || value === "all") next.delete(filter.name);
                 else next.set(filter.name, value);
               })
             }
-          >
-            <SelectTrigger size="sm" aria-label={filter.label} className="min-w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {filter.options.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
         ))}
       </div>
     </div>

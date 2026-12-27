@@ -14,12 +14,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ConfirmSubmit } from "@/components/ui/form-fields";
+import { DateField, SubmitButton } from "@/components/ui/form-fields";
+import InkStrokeCheckbox from "@/components/ui/ink-stroke-checkbox";
 
 const Act = ({ action, id, children, variant = "outline", extra }) => (
   <form action={action}>
     <input type="hidden" name="id" value={id} />
     {extra ? <input type="hidden" name="to" value={extra} /> : null}
-    <Button type="submit" variant={variant}>{children}</Button>
+    <SubmitButton variant={variant}>{children}</SubmitButton>
   </form>
 );
 
@@ -62,10 +65,10 @@ export default async function InvoicePage({ params, searchParams }) {
       <Notices sp={sp} />
       {draft && !inv.gst_registration_id ? <p className="text-sm text-destructive">This centre has no GST registration linked. Link one on the centre’s page before issuing.</p> : null}
       <StatGrid>
-        <Stat label="Total" value={inr(inv.total)} hint={`Issued ${fmtDate(inv.issue_date)} · due ${fmtDate(inv.due_date)}`} />
-        <Stat label="Received" value={inr(inv.amount_paid)} />
-        <Stat label="TDS + credit notes" value={inr(Number(inv.tds_amount) + Number(inv.credited_amount))} />
-        <Stat label="Balance" value={inr(balance)} hint={open && inv.due_date < todayISTDate() ? "Overdue" : undefined} />
+        <Stat label="Total" money={inv.total} hint={`Issued ${fmtDate(inv.issue_date)} · due ${fmtDate(inv.due_date)}`} />
+        <Stat label="Received" money={inv.amount_paid} />
+        <Stat label="TDS + credit notes" money={Number(inv.tds_amount) + Number(inv.credited_amount)} />
+        <Stat label="Balance" money={balance} hint={open && inv.due_date < todayISTDate() ? "Overdue" : undefined} />
       </StatGrid>
       {inv.payment_link ? <p className="text-sm">Payment link: <a className="text-primary" href={inv.payment_link} target="_blank" rel="noreferrer">{inv.payment_link}</a></p> : null}
       {inv.sent_at ? <p className="text-sm text-muted-foreground">Emailed {fmtDateTime(inv.sent_at)}</p> : null}
@@ -86,7 +89,7 @@ export default async function InvoicePage({ params, searchParams }) {
                   <TableCell className="text-right">
                     {draft && can("billing.manage") ? (
                       <form action={removeLine}><input type="hidden" name="invoice_id" value={id} /><input type="hidden" name="line_id" value={l.id} />
-                        <Button type="submit" size="sm" variant="ghost" className="text-destructive">Remove</Button></form>
+                        <ConfirmSubmit size="sm" variant="ghost" className="text-destructive" title={`Remove ${l.description}?`} description="The line is taken off this draft." confirmLabel="Remove line">Remove</ConfirmSubmit></form>
                     ) : null}
                   </TableCell>
                 </TableRow>
@@ -108,8 +111,8 @@ export default async function InvoicePage({ params, searchParams }) {
               <Field id="ld" label="Description" className="md:col-span-2"><Input id="ld" name="description" required /></Field>
               <Field id="lq" label="Qty"><Input id="lq" name="quantity" type="number" min={0} step="any" defaultValue={1} /></Field>
               <Field id="lr" label="Rate (₹)"><Input id="lr" name="rate" type="number" min={0} step="0.01" required /></Field>
-              <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="taxable" defaultChecked className="size-4 accent-primary" /> GST applies</label>
-              <Button type="submit" className="self-end">Add line</Button>
+              <InkStrokeCheckbox name="taxable" defaultChecked label="GST applies" className="self-end" />
+              <SubmitButton className="self-end">Add line</SubmitButton>
             </form>
           ) : null}
         </CardContent>
@@ -131,10 +134,10 @@ export default async function InvoicePage({ params, searchParams }) {
                   <input type="hidden" name="invoice_id" value={id} />
                   <Field id="pa" label="Received (₹)"><Input id="pa" name="amount" type="number" min={0} step="0.01" defaultValue={balance} /></Field>
                   <Field id="pt" label="TDS deducted (₹)"><Input id="pt" name="tds_amount" type="number" min={0} step="0.01" defaultValue={0} /></Field>
-                  <Field id="pd" label="Date"><Input id="pd" name="paid_on" type="date" defaultValue={todayISTDate()} /></Field>
+                  <Field id="pd" label="Date"><DateField id="pd" name="paid_on" defaultValue={todayISTDate()} /></Field>
                   <Field id="pm" label="Method"><PickSelect id="pm" name="method" options={[["bank", "Bank transfer"], ["upi", "UPI"], ["cheque", "Cheque"], ["cash", "Cash"], ["card", "Card"]]} /></Field>
                   <Field id="pr" label="Reference / UTR"><Input id="pr" name="reference" /></Field>
-                  <Button type="submit" className="self-end">Record payment</Button>
+                  <SubmitButton className="self-end">Record payment</SubmitButton>
                 </form>
               ) : null}
             </CardContent>
@@ -151,7 +154,7 @@ export default async function InvoicePage({ params, searchParams }) {
                     <input type="hidden" name="invoice_id" value={id} />
                     <Field id="ct" label="Taxable amount (₹)"><Input id="ct" name="taxable" type="number" min={0} step="0.01" required /></Field>
                     <Field id="cr" label="Reason"><Input id="cr" name="reason" required /></Field>
-                    <Button type="submit" variant="outline" className="self-end">Issue credit note</Button>
+                    <SubmitButton variant="outline" className="self-end">Issue credit note</SubmitButton>
                   </form>
                 ) : null}
               </CardContent>

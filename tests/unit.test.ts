@@ -84,7 +84,7 @@ function fakeClient(auth: object, tables: Record<string, object> = {}, claimed =
     signedOut: false,
     auth: { getSession: async () => ({ data: { session: { access_token } } }), getUser: async () => auth, signOut: async () => { fake.signedOut = true; } },
     from: (name: string) => {
-      const answer = Promise.resolve(tables[name]);
+      const answer = Promise.resolve(tables[name] ?? { data: null, error: null });
       const query = { select: () => query, eq: () => query, maybeSingle: () => answer, then: answer.then.bind(answer) };
       return query;
     },

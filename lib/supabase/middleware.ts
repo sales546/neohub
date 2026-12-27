@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { signedInUser } from "./session";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -23,9 +24,13 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user;
+  try {
+    user = await signedInUser(supabase);
+  } catch {
+    // Could not check: let the page run its own check, which shows the error page instead of the login page.
+    return supabaseResponse;
+  }
 
   const path = request.nextUrl.pathname;
   // Same gate for the staff admin and the client portal, each with its own login page.

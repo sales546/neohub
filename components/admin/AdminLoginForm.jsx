@@ -47,11 +47,17 @@ export default function AdminLoginForm() {
       return;
     }
 
-    const { data: admin } = await supabase
+    const { data: admin, error: adminError } = await supabase
       .from("admin_users")
       .select("user_id")
       .eq("user_id", data.user.id)
       .maybeSingle();
+
+    if (adminError) {
+      setError("Could not check your access. Please try again.");
+      setLoading(false);
+      return;
+    }
 
     if (!admin) {
       await supabase.auth.signOut();

@@ -3,6 +3,7 @@ import { ageingBucket, contractLines, escalatedRate, gstSplit, invoiceTotals, pr
 import { addBusinessMinutes, slaState } from "../lib/sla";
 import { occupancy } from "../lib/admin/inventory";
 import { distanceM, overlapDays, payroll } from "../lib/admin/hr";
+import { checkAdmin } from "../lib/admin";
 
 let n = 0;
 const t = (name: string, fn: () => void) => {
@@ -75,4 +76,57 @@ t("leave overlap is clipped to the month", () => {
   assert.equal(overlapDays("2027-02", "2027-01-01", "2027-01-31"), 0);
 });
 t("payroll docks loss-of-pay days", () => assert.deepEqual(payroll({ salary: 31000, month: "2027-01", unpaidLeaveDays: 2, absentRosteredDays: 1 }), { days: 31, lop: 3, payable: 28000 }));
-console.log(`\n${n} unit tests passed`);
+
+/** A stand-in Supabase client: what each check answers, and whether anyone was signed out. */
+function fakeClient(auth: object, tables: Record<string, object> = {}, claimed = "u1") {
+  const access_token = `x.${Buffer.from(JSON.stringify({ sub: claimed })).toString("base64url")}.x`;
+  const fake = {
+    signedOut: false,
+    auth: { getSession: async () => ({ data: { session: { access_token } } }), getUser: async () => auth, signOut: async () => { fake.signedOut = true; } },
+    from: (name: string) => {
+      const answer = Promise.resolve(tables[name]);
+      const query = { select: () => query, eq: () => query, maybeSingle: () => answer, then: answer.then.bind(answer) };
+      return query;
+    },
+  };
+  return fake;
+}
+const signedIn = { data: { user: { id: "u1" } }, error: null };
+const noUser = (status: number) => ({ data: { user: null }, error: { message: "x", status } });
+const owner = { data: { user_id: "u1", role: "admin" }, error: null };
+const down = { data: null, error: { message: "fetch failed", code: "" } };
+const goesToLogin = (e: { digest?: string }) => Boolean(e.digest?.includes("/admin/login"));
+
+async function accessTests() {
+  const cases: [string, ReturnType<typeof fakeClient>, RegExp | typeof goesToLogin, boolean][] = [
+    ["network failure is not a sign-out", fakeClient(noUser(0)), /Could not check the sign-in/, false],
+    ["auth server error is not a sign-out", fakeClient(noUser(503)), /Could not check the sign-in/, false],
+    ["no session goes to login", fakeClient(noUser(400)), goesToLogin, false],
+    ["failed admin lookup never signs out", fakeClient(signedIn, { admin_users: down }), /Could not check admin access/, false],
+    ["failed permission lookup gives no access", fakeClient(signedIn, { admin_users: owner, role_permissions: down }), /Could not check permissions/, false],
+    ["a real non-admin is signed out", fakeClient(signedIn, { admin_users: { data: null, error: null } }), goesToLogin, true],
+  ];
+  for (const [name, client, expected, signedOut] of cases) {
+    await assert.rejects(checkAdmin(client as never), expected, name);
+    t(name, () => assert.equal(client.signedOut, signedOut));
+  }
+}
+
+/** The cookie's user id only starts the lookup early; the row used must belong to the confirmed user. */
+async function claimTest() {
+  const asked: string[] = [];
+  const client = fakeClient(signedIn, { role_permissions: { data: [{ role: "admin", permission: "a" }, { role: "desk", permission: "b" }], error: null } }, "someone-else");
+  const from = client.from;
+  client.from = (name) => {
+    if (name !== "admin_users") return from(name);
+    const query = { select: () => query, eq: (_: string, id: string) => { asked.push(id); return { maybeSingle: async () => ({ data: { user_id: id, role: id === "u1" ? "desk" : "admin" }, error: null }) }; } };
+    return query as never;
+  };
+  const session = await checkAdmin(client as never);
+  t("a forged cookie id never lends its role", () => {
+    assert.equal(asked.at(-1), "u1");
+    assert.deepEqual(session.permissions, ["b"]);
+  });
+}
+
+accessTests().then(claimTest).then(() => console.log(`\n${n} unit tests passed`));

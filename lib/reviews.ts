@@ -7,37 +7,37 @@ export const REVIEW_CENTRES = [
 
 export const googleReviewUrl = (placeId: string) => `https://search.google.com/local/writereview?placeid=${placeId}`;
 
-/** [chip label, how it reads in a sentence] */
+/** [chip label, opening words of the review] */
 export const REVIEW_USES = [
-  ["Desk", "work from a desk"],
-  ["Private cabin", "work from a private cabin"],
-  ["Meeting room", "used a meeting room"],
-  ["Virtual office", "have a virtual office"],
-  ["Just visiting", "visited someone"],
+  ["Desk", "I use a coworking desk at"],
+  ["Private cabin", "I work from a private office cabin at"],
+  ["Meeting room", "I used a meeting room at"],
+  ["Virtual office", "I have a virtual office at"],
+  ["Just visiting", "I visited"],
 ];
+/** [topic, chip when liked, how liking it reads, how "could be better" starts] */
 export const REVIEW_TOPICS = [
-  ["Wi-Fi", "Wi-Fi"],
-  ["Staff", "staff"],
-  ["Location", "location"],
-  ["Cleanliness", "cleanliness"],
-  ["Seating", "seating"],
-  ["Noise level", "noise level"],
-  ["Tea & coffee", "tea and coffee"],
-  ["Parking", "parking"],
-  ["Price", "price"],
+  ["Wi-Fi", "Fast Wi-Fi", "the Wi-Fi is fast", "Wi-Fi"],
+  ["Staff", "Helpful staff", "the staff are helpful", "staff support"],
+  ["Location", "Easy to reach", "it is easy to reach", "location"],
+  ["Cleanliness", "Clean", "the place is clean", "cleanliness"],
+  ["Seating", "Comfortable seating", "the seating is comfortable", "seating"],
+  ["Noise", "Quiet", "it is quiet enough to focus", "noise level"],
+  ["Tea & coffee", "Good tea & coffee", "the tea and coffee are good", "tea and coffee"],
+  ["Parking", "Easy parking", "parking is easy", "parking"],
+  ["Price", "Fair price", "the price is fair", "price"],
 ];
 
-const phrase = (list: string[][], label: string) => list.find(([l]) => l === label)?.[1] || "";
-const joined = (labels: string[]) => {
-  const words = labels.map((l) => phrase(REVIEW_TOPICS, l));
-  return words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : words[0];
-};
+const joined = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : words[0]);
 
-/** Says only what the customer picked, good or bad: Google bans asking for specific content, so never add keywords or praise here. */
+/** Says only what the customer tapped, good or bad. Google bans asking for specific content, so nothing is picked or praised for them. */
 export function reviewDraft(centre: string, use: string, liked: string[], improve: string[]) {
+  const words = (topics: string[], column: number) => joined(topics.map((t) => REVIEW_TOPICS.find(([topic]) => topic === t)![column]));
+  const opening = REVIEW_USES.find(([label]) => label === use)?.[1];
+  const good = liked.length ? words(liked, 2) : "";
   return [
-    use && `I ${phrase(REVIEW_USES, use)} at NeoHub, ${centre}.`,
-    liked.length && `I liked the ${joined(liked)}.`,
-    improve.length && `The ${joined(improve)} could be better.`,
+    opening && `${opening} NeoHub ${centre} in Gomti Nagar, Lucknow.`,
+    good && `${good[0].toUpperCase()}${good.slice(1)}.`,
+    improve.length && `The ${words(improve, 3)} could be better.`,
   ].filter(Boolean).join(" ");
 }

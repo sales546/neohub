@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-function Chips({ legend, options, picked, onPick }) {
+/** options: [value, chip text] */
+function Chips({ legend, hint, options, picked, onPick, ref }) {
   return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+    <fieldset ref={ref} className="scroll-mt-5">
+      <legend className="mb-2 font-medium">{legend} {hint ? <span className="text-sm font-normal text-muted-foreground">{hint}</span> : null}</legend>
       <div className="flex flex-wrap gap-2">
-        {options.map(([label]) => (
-          <button key={label} type="button" aria-pressed={picked.includes(label)} onClick={() => onPick(label)}
+        {options.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={picked.includes(value)} onClick={() => onPick(value)}
             className="min-h-11 rounded-full border bg-card px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
             {label}
           </button>
@@ -30,6 +31,7 @@ export default function ReviewForm({ centre }) {
   const [edited, setEdited] = useState(null); // the customer's own text; picks stop changing it
   const [copyFailed, setCopyFailed] = useState(false);
   const box = useRef(null);
+  const next = useRef(null);
   const text = edited ?? reviewDraft(centre.name, use, liked, improve);
   const url = googleReviewUrl(centre.placeId);
 
@@ -38,6 +40,12 @@ export default function ReviewForm({ centre }) {
     set((l) => (l.includes(label) ? l.filter((x) => x !== label) : [...l, label]));
     clear((l) => l.filter((x) => x !== label));
   };
+
+  function pickUse(value) {
+    // The first answer brings the next two questions into view.
+    if (!use) next.current.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    setUse(value === use ? "" : value);
+  }
 
   async function copyAndGo() {
     try {
@@ -59,24 +67,24 @@ export default function ReviewForm({ centre }) {
           <img src="/assets/logo_67f6779b.png" alt="NeoHub" width={120} height={28} className="h-7 w-auto" />
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-balance">How was NeoHub {centre.name}?</h1>
-            <p className="mt-2 text-muted-foreground">Tap what fits. Your Google review writes itself below.</p>
+            <p className="mt-2 text-muted-foreground">A few taps and your Google review is written.</p>
           </div>
         </header>
-        <Chips legend="What did you use?" options={REVIEW_USES} picked={[use]} onPick={(l) => setUse(l === use ? "" : l)} />
-        <Chips legend="What did you like?" options={REVIEW_TOPICS} picked={liked} onPick={pick(setLiked, setImprove)} />
-        <Chips legend="What could be better?" options={REVIEW_TOPICS} picked={improve} onPick={pick(setImprove, setLiked)} />
+        <Chips legend="What did you use?" options={REVIEW_USES.map(([label]) => [label, label])} picked={[use]} onPick={pickUse} />
+        <Chips ref={next} legend="What did you like?" hint="Pick 2 or 3" options={REVIEW_TOPICS} picked={liked} onPick={pick(setLiked, setImprove)} />
+        <Chips legend="What could be better?" hint="Optional" options={REVIEW_TOPICS.map(([topic]) => [topic, topic])} picked={improve} onPick={pick(setImprove, setLiked)} />
       </div>
 
       {/* Pinned, so the review visibly grows with every tap. */}
       <section aria-label="Your review" className="sticky bottom-0 grid gap-3 rounded-t-2xl border-t bg-card px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(0_0_0/0.08)]">
         <div className="flex items-center justify-between">
           <Label htmlFor="review">Your review</Label>
-          {edited !== null ? <Button type="button" variant="link" className="h-auto p-0" onClick={() => setEdited(null)}>Use my picks instead</Button> : null}
+          {edited !== null ? <Button type="button" variant="link" className="h-auto p-0" onClick={() => setEdited(null)}>Use my picks instead</Button> : text ? <span className="text-sm text-muted-foreground">Tap to add your own words</span> : null}
         </div>
         <Textarea id="review" ref={box} value={text} onChange={(e) => setEdited(e.target.value)} className="field-sizing-content max-h-36 min-h-18 bg-background text-base md:text-base" placeholder="Tap above, or write your own" />
         <Button type="button" size="lg" className="h-12 text-base" disabled={!text.trim()} onClick={copyAndGo}>Copy and open Google <ArrowUpRight /></Button>
         <p role="status" className="text-center text-sm text-muted-foreground">
-          {copyFailed ? "Copying was blocked. Copy the selected text, then " : "On Google: pick your stars, paste, post. Or "}
+          {copyFailed ? "Copying was blocked. Copy the selected text, then " : "On Google: pick your stars, hold the box and tap Paste. Or "}
           <a href={url} className="text-foreground underline underline-offset-4">{copyFailed ? "open Google" : "write it there yourself"}</a>.
         </p>
       </section>

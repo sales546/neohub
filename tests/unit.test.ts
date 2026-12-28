@@ -16,7 +16,7 @@ const t = (name: string, fn: () => void) => {
 t("a review draft says only what was picked, good and bad", () => {
   assert.equal(reviewDraft("Experion", "", [], []), "");
   assert.equal(reviewDraft("Experion", "Desk", ["Wi-Fi", "Staff", "Location"], ["Parking"]),
-    "I work from a desk at NeoHub, Experion. I liked the Wi-Fi, staff and location. The parking could be better.");
+    "I use a coworking desk at NeoHub Experion in Gomti Nagar, Lucknow. The Wi-Fi is fast, the staff are helpful and it is easy to reach. The parking could be better.");
 });
 t("full month is not prorated", () => assert.equal(prorate(30000, "2027-02", "2026-11-01", null).amount, 30000));
 t("mid-month join is prorated by days", () => assert.equal(prorate(31000, "2027-01", "2027-01-17", null).amount, 15000));

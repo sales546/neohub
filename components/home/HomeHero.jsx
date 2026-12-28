@@ -124,7 +124,7 @@ export default function HomeHero() {
       <div className="neo-hero-layout">
         <div className="neo-hero-copy">
           <p className="neo-hero-eyebrow">Gomti Nagar, Lucknow · Cyber Heights · Bhavya · Experion</p>
-          <h1>NeoHub — Premium Coworking in Gomti Nagar, Lucknow</h1>
+          <h1>Coworking Space in Lucknow at NeoHub, Gomti Nagar</h1>
           <p className="neo-hero-lead">
             Private cabins, dedicated workstations, and conference rooms across three Vibhuti Khand
             centres — ready from day one with transparent monthly pricing.

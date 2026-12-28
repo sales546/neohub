@@ -21,7 +21,7 @@ import { getWebSiteSchema, getNetworkLocationsSchema } from "@/lib/seo/schema";
 
 export const metadata = constructMetadata({
   // Kept under ~58 chars so Google does not truncate it in results.
-  title: "Coworking Space in Gomti Nagar, Lucknow | NeoHub",
+  title: "Coworking Space in Lucknow | NeoHub, Gomti Nagar",
   description:
     "Coworking in Gomti Nagar, Lucknow: private cabins, desks from ₹5,500/mo and meeting rooms from ₹500/hr at Cyber Heights, Bhavya & Experion. Book a free tour.",
   canonical: "/",

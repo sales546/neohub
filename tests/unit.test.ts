@@ -4,6 +4,7 @@ import { addBusinessMinutes, slaState } from "../lib/sla";
 import { occupancy } from "../lib/admin/inventory";
 import { distanceM, overlapDays, payroll } from "../lib/admin/hr";
 import { checkAdmin } from "../lib/admin";
+import { reviewDraft } from "../lib/reviews";
 
 let n = 0;
 const t = (name: string, fn: () => void) => {
@@ -12,6 +13,11 @@ const t = (name: string, fn: () => void) => {
   console.log("PASS ", name);
 };
 
+t("a review draft says only what was picked, good and bad", () => {
+  assert.equal(reviewDraft("Experion", "", [], []), "");
+  assert.equal(reviewDraft("Experion", "Desk", ["Wi-Fi", "Staff", "Location"], ["Parking"]),
+    "I work from a desk at NeoHub, Experion. I liked the Wi-Fi, staff and location. The parking could be better.");
+});
 t("full month is not prorated", () => assert.equal(prorate(30000, "2027-02", "2026-11-01", null).amount, 30000));
 t("mid-month join is prorated by days", () => assert.equal(prorate(31000, "2027-01", "2027-01-17", null).amount, 15000));
 t("mid-month exit is prorated", () => assert.equal(prorate(30000, "2027-04", "2026-01-01", "2027-04-10").amount, 10000));

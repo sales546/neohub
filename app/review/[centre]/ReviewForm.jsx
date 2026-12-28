@@ -1,0 +1,85 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { googleReviewUrl, REVIEW_TOPICS, REVIEW_USES, reviewDraft } from "@/lib/reviews";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+function Chips({ legend, options, picked, onPick }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([label]) => (
+          <button key={label} type="button" aria-pressed={picked.includes(label)} onClick={() => onPick(label)}
+            className="min-h-11 rounded-full border bg-card px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
+            {label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export default function ReviewForm({ centre }) {
+  const [use, setUse] = useState("");
+  const [liked, setLiked] = useState([]);
+  const [improve, setImprove] = useState([]);
+  const [edited, setEdited] = useState(null); // the customer's own text; picks stop changing it
+  const [copyFailed, setCopyFailed] = useState(false);
+  const box = useRef(null);
+  const text = edited ?? reviewDraft(centre.name, use, liked, improve);
+  const url = googleReviewUrl(centre.placeId);
+
+  // A topic is either liked or could be better, never both.
+  const pick = (set, clear) => (label) => {
+    set((l) => (l.includes(label) ? l.filter((x) => x !== label) : [...l, label]));
+    clear((l) => l.filter((x) => x !== label));
+  };
+
+  async function copyAndGo() {
+    try {
+      await navigator.clipboard.writeText(text.trim());
+    } catch {
+      box.current.focus();
+      box.current.select();
+      // Browsers inside QR scanner apps often block the clipboard API but still allow this.
+      if (!document.execCommand("copy")) return setCopyFailed(true);
+    }
+    // Same tab: phones block a new tab opened after waiting for the copy.
+    location.assign(url);
+  }
+
+  return (
+    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col">
+      <div className="grid flex-1 content-start gap-7 px-5 pt-6 pb-8">
+        <header className="grid gap-5">
+          <img src="/assets/logo_67f6779b.png" alt="NeoHub" width={120} height={28} className="h-7 w-auto" />
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-balance">How was NeoHub {centre.name}?</h1>
+            <p className="mt-2 text-muted-foreground">Tap what fits. Your Google review writes itself below.</p>
+          </div>
+        </header>
+        <Chips legend="What did you use?" options={REVIEW_USES} picked={[use]} onPick={(l) => setUse(l === use ? "" : l)} />
+        <Chips legend="What did you like?" options={REVIEW_TOPICS} picked={liked} onPick={pick(setLiked, setImprove)} />
+        <Chips legend="What could be better?" options={REVIEW_TOPICS} picked={improve} onPick={pick(setImprove, setLiked)} />
+      </div>
+
+      {/* Pinned, so the review visibly grows with every tap. */}
+      <section aria-label="Your review" className="sticky bottom-0 grid gap-3 rounded-t-2xl border-t bg-card px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(0_0_0/0.08)]">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="review">Your review</Label>
+          {edited !== null ? <Button type="button" variant="link" className="h-auto p-0" onClick={() => setEdited(null)}>Use my picks instead</Button> : null}
+        </div>
+        <Textarea id="review" ref={box} value={text} onChange={(e) => setEdited(e.target.value)} className="field-sizing-content max-h-36 min-h-18 bg-background text-base md:text-base" placeholder="Tap above, or write your own" />
+        <Button type="button" size="lg" className="h-12 text-base" disabled={!text.trim()} onClick={copyAndGo}>Copy and open Google <ArrowUpRight /></Button>
+        <p role="status" className="text-center text-sm text-muted-foreground">
+          {copyFailed ? "Copying was blocked. Copy the selected text, then " : "On Google: pick your stars, paste, post. Or "}
+          <a href={url} className="text-foreground underline underline-offset-4">{copyFailed ? "open Google" : "write it there yourself"}</a>.
+        </p>
+      </section>
+    </main>
+  );
+}

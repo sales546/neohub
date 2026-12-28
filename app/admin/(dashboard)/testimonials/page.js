@@ -4,6 +4,7 @@ import AdminDataTable from "@/components/admin/AdminDataTable";
 import { PAGE_SIZE, ilikeOr, parseListParams } from "@/lib/admin/listParams";
 import PageHeader from "@/components/admin/PageHeader";
 import StatusBadge from "@/components/admin/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,7 +59,8 @@ export default async function AdminTestimonialsPage({ searchParams }) {
 
   return (
     <>
-      <PageHeader title="Testimonials" description="Manage homepage social proof." />
+      <PageHeader title="Testimonials" description="Manage homepage social proof."
+        actions={<Button asChild variant="outline"><a href="/admin/print/review-qr" target="_blank" rel="noreferrer">Google review QR posters</a></Button>} />
 
       <div className="grid gap-6 xl:grid-cols-[22rem_1fr]">
         <Card className="h-fit">

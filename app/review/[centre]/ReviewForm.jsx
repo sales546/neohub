@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { googleReviewUrl, REVIEW_TOPICS, REVIEW_USES, reviewDraft } from "@/lib/reviews";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Shuffle } from "lucide-react";
+import { googleReviewUrl, REVIEW_TOPICS, REVIEW_USES, randomWording, reviewDraft, reword, shuffled } from "@/lib/reviews";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,10 +29,13 @@ export default function ReviewForm({ centre }) {
   const [liked, setLiked] = useState([]);
   const [improve, setImprove] = useState([]);
   const [edited, setEdited] = useState(null); // the customer's own text; picks stop changing it
+  // Neither shows until the first tap, so the server's copy of the page still matches.
+  const [wording, setWording] = useState(randomWording);
+  const [topics] = useState(() => shuffled(REVIEW_TOPICS)); // or everyone picks the first three
   const [copyFailed, setCopyFailed] = useState(false);
   const box = useRef(null);
   const next = useRef(null);
-  const text = edited ?? reviewDraft(centre.name, use, liked, improve);
+  const text = edited ?? reviewDraft(centre.name, use, liked, improve, wording);
   const url = googleReviewUrl(centre.placeId);
 
   // A topic is either liked or could be better, never both.
@@ -41,11 +44,10 @@ export default function ReviewForm({ centre }) {
     clear((l) => l.filter((x) => x !== label));
   };
 
-  function pickUse(value) {
-    // The first answer brings the next two questions into view.
-    if (!use) next.current.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    setUse(value === use ? "" : value);
-  }
+  const answered = use !== "";
+  useEffect(() => {
+    if (answered) next.current.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [answered]);
 
   async function copyAndGo() {
     try {
@@ -67,19 +69,24 @@ export default function ReviewForm({ centre }) {
           <img src="/assets/logo_67f6779b.png" alt="NeoHub" width={120} height={28} className="h-7 w-auto" />
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-balance">How was NeoHub {centre.name}?</h1>
-            <p className="mt-2 text-muted-foreground">A few taps and your Google review is written.</p>
+            <p className="mt-2 text-muted-foreground">Good or bad, we&apos;d like to know. Tap a few things, or just write your own.</p>
           </div>
         </header>
-        <Chips legend="What did you use?" options={REVIEW_USES.map(([label]) => [label, label])} picked={[use]} onPick={pickUse} />
-        <Chips ref={next} legend="What did you like?" hint="Pick 2 or 3" options={REVIEW_TOPICS} picked={liked} onPick={pick(setLiked, setImprove)} />
-        <Chips legend="What could be better?" hint="Optional" options={REVIEW_TOPICS.map(([topic]) => [topic, topic])} picked={improve} onPick={pick(setImprove, setLiked)} />
+        <Chips legend="What brought you here?" options={REVIEW_USES.map(([label]) => [label, label])} picked={[use]} onPick={setUse} />
+        {answered ? (
+          <>
+            <Chips ref={next} legend="What did you like?" hint="Only what's true for you" options={topics} picked={liked} onPick={pick(setLiked, setImprove)} />
+            <Chips legend="What could be better?" hint="Be honest" options={topics.map(([topic]) => [topic, topic])} picked={improve} onPick={pick(setImprove, setLiked)} />
+          </>
+        ) : null}
       </div>
 
       {/* Pinned, so the review visibly grows with every tap. */}
       <section aria-label="Your review" className="sticky bottom-0 grid gap-3 rounded-t-2xl border-t bg-card px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(0_0_0/0.08)]">
         <div className="flex items-center justify-between">
-          <Label htmlFor="review">Your review</Label>
-          {edited !== null ? <Button type="button" variant="link" className="h-auto p-0" onClick={() => setEdited(null)}>Use my picks instead</Button> : text ? <span className="text-sm text-muted-foreground">Tap to add your own words</span> : null}
+          <Label htmlFor="review">Your review <span className="font-normal text-muted-foreground">Edit it freely</span></Label>
+          {edited !== null ? <Button type="button" variant="link" className="h-auto p-0" onClick={() => setEdited(null)}>Use my picks instead</Button>
+            : text ? <Button type="button" variant="ghost" size="sm" onClick={() => setWording(reword)}><Shuffle /> Reword</Button> : null}
         </div>
         <Textarea id="review" ref={box} value={text} onChange={(e) => setEdited(e.target.value)} className="field-sizing-content max-h-36 min-h-18 bg-background text-base md:text-base" placeholder="Tap above, or write your own" />
         <Button type="button" size="lg" className="h-12 text-base" disabled={!text.trim()} onClick={copyAndGo}>Copy and open Google <ArrowUpRight /></Button>

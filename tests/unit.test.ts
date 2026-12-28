@@ -4,7 +4,7 @@ import { addBusinessMinutes, slaState } from "../lib/sla";
 import { occupancy } from "../lib/admin/inventory";
 import { distanceM, overlapDays, payroll } from "../lib/admin/hr";
 import { checkAdmin } from "../lib/admin";
-import { reviewDraft } from "../lib/reviews";
+import { REVIEW_TOPICS, REVIEW_USES, randomWording, reviewDraft, reword } from "../lib/reviews";
 
 let n = 0;
 const t = (name: string, fn: () => void) => {
@@ -14,9 +14,31 @@ const t = (name: string, fn: () => void) => {
 };
 
 t("a review draft says only what was picked, good and bad", () => {
-  assert.equal(reviewDraft("Experion", "", [], []), "");
-  assert.equal(reviewDraft("Experion", "Desk", ["Wi-Fi", "Staff", "Location"], ["Parking"]),
-    "I use a coworking desk at NeoHub Experion in Gomti Nagar, Lucknow. The Wi-Fi is fast, the staff are helpful and it is easy to reach. The parking could be better.");
+  assert.equal(reviewDraft("Experion", "", [], [], 5), "");
+  assert.equal(reviewDraft("Experion", "Desk", ["Wi-Fi", "Staff", "Location"], ["Parking"], 0),
+    "I use a coworking desk at NeoHub Experion in Gomti Nagar. The Wi-Fi is fast, the staff are helpful and it is easy to reach. The parking could be better.");
+});
+t("the same picks read differently, and every wording keeps every pick", () => {
+  const seen = new Set<string>();
+  for (let i = 0; i < 500; i++) {
+    const w = randomWording();
+    const draft = reviewDraft("Experion", "Desk", ["Wi-Fi", "Staff", "Location"], ["Parking"], w);
+    seen.add(draft);
+    assert.match(draft, /NeoHub.*Experion/);
+    assert.match(draft, /parking/);
+    for (const name of ["Wi-Fi", "Staff", "Location"]) {
+      const ways = REVIEW_TOPICS.find(([t]) => t === name)![2];
+      assert.ok(ways.some((x) => draft.toLowerCase().includes(x.toLowerCase())), `${name}: ${draft}`);
+    }
+    assert.doesNotMatch(draft, /undefined|NaN/);
+  }
+  assert.ok(seen.size > 200, `only ${seen.size} versions`);
+});
+t("Reword always changes the text", () => {
+  for (const [use] of REVIEW_USES) for (let i = 0; i < 100; i++) {
+    const w = randomWording();
+    assert.notEqual(reviewDraft("Bhavya", use, [], [], reword(w)), reviewDraft("Bhavya", use, [], [], w));
+  }
 });
 t("full month is not prorated", () => assert.equal(prorate(30000, "2027-02", "2026-11-01", null).amount, 30000));
 t("mid-month join is prorated by days", () => assert.equal(prorate(31000, "2027-01", "2027-01-17", null).amount, 15000));

@@ -169,7 +169,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
     focus_keyword: "virtual office gst registration lucknow",
     reading_time_min: 8,
     body_html: `
-<p>A virtual office in Lucknow is an address product, not a desk. You use it to file GST, incorporate a company, open a current account, and print a Gomti Nagar letterhead. You do not get a reserved seat, and you do not get a Google Business Profile. Operators who bundle “GBP included” with a mailing address are selling a policy risk.</p>
+<p>A <a href="/virtual-office">virtual office in Lucknow</a> is an address product, not a desk. You use it to file GST, incorporate a company, open a current account, and print a Gomti Nagar letterhead. You do not get a reserved seat, and you do not get a Google Business Profile. Operators who bundle “GBP included” with a mailing address are selling a policy risk.</p>
 
 <h2>NeoHub virtual office, plainly</h2>
 <p>Plans start at <strong>₹12,000/year</strong> for the address, or <strong>₹18,000/year</strong> for the GST kit (address plus the paperwork pack most CAs ask for). The floors behind those addresses are real, staffed centres: Cyber Heights, Bhavya Tower and Experion in Vibhuti Khand. See <a href="/virtual-office">virtual office</a>, <a href="/gst-registration-lucknow">GST registration</a> and <a href="/company-registration-lucknow">company registration</a>.</p>
@@ -527,7 +527,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
   post({
     id: "seed-005",
     slug: "meeting-rooms-conference-booking-gomti-nagar",
-    title: "Meeting Rooms & Conference Booking in Gomti Nagar: Hourly Rates That Make Sense",
+    title: "How to Book a Meeting Room in Lucknow: Hourly Rates and Checklist",
     excerpt:
       "Need a client-ready room in Gomti Nagar without renting a full office? NeoHub conference booking starts at ₹500/hour with AV-ready setups.",
     cover_image_url: "/assets/blog-covers/neohub-conference-room.webp",
@@ -536,13 +536,13 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
     tags: ["meeting rooms lucknow", "conference room gomti nagar", "hourly meeting room"],
     categories: ["meeting-rooms", "lucknow"],
     published_at: "2026-07-04T10:20:00.000Z",
-    meta_title: "Meeting Rooms in Gomti Nagar Lucknow | From ₹500/Hour",
+    meta_title: "How to Book a Meeting Room in Lucknow: Rates & Checklist",
     meta_description:
-      "Book meeting rooms and conference spaces in Gomti Nagar, Lucknow. NeoHub hourly rates, what is included, and tips for client-ready presentations.",
+      "How to book an hourly meeting room in Lucknow: what to expect, who it suits, half-day options and a short checklist before your client arrives.",
     focus_keyword: "meeting rooms lucknow",
     reading_time_min: 5,
     body_html: `
-<p>Meeting rooms in Gomti Nagar are easiest to use when they are priced hourly, AV-ready, and close to your team’s desks. At NeoHub, conference booking starts at <strong>₹500/hour</strong> at Cyber Heights and Bhavya, and <strong>₹600/hour</strong> at Experion.</p>
+<p><a href="/meeting-rooms">Meeting rooms in Gomti Nagar</a> are easiest to use when they are priced hourly, AV-ready, and close to your team’s desks. At NeoHub, conference booking starts at <strong>₹500/hour</strong> at Cyber Heights and Bhavya, and <strong>₹600/hour</strong> at Experion.</p>
 
 <h2>What you should expect in a paid conference room</h2>
 <ul>

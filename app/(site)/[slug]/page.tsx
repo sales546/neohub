@@ -82,9 +82,9 @@ const localityData: Record<LocalitySlug, {
 }> = {
   'gomti-nagar': {
     name: 'Gomti Nagar',
-    metaTitle: 'Compare 3 Coworking Centres in Gomti Nagar | NeoHub',
-    metaDescription: 'Compare NeoHub’s Gomti Nagar centres side by side: Cyber Heights, Bhavya (open 24h) and Experion. Seats, hours and desk prices. Tour all three in one visit.',
-    bannerTitle: 'Compare NeoHub’s 3 Centres in Gomti Nagar',
+    metaTitle: 'Coworking Space in Gomti Nagar, Lucknow | NeoHub',
+    metaDescription: 'Coworking space in Gomti Nagar, Lucknow: 3 NeoHub centres in Vibhuti Khand, open 24 hours. Desks from ₹5,500/mo, cabins from ₹20,000. Book a free tour.',
+    bannerTitle: 'Coworking Space in Gomti Nagar, Lucknow',
     slogan: 'Cyber Heights, Bhavya or Experion: which centre fits your team?',
     description: 'NeoHub runs three coworking centres in Vibhuti Khand, Gomti Nagar: Levana Cyber Heights (130+ seats), Bhavya Corporate Tower (500 seats), and Experion (300+ seats). All three are open 24 hours; Cyber Heights and Experion close on Sundays. Dedicated desks start at ₹5,500/mo + GST, private cabins from ₹20,000/cabin/mo + GST, and meeting rooms from ₹500/hr. Book a tour within 24 hours on +91 70004 81286.',
     landmarks: ['Indira Gandhi Pratishthan', 'Levana Cyber Heights', 'Taj Mahal Palace Lucknow', 'One Awadh Center Mall'],
@@ -645,7 +645,7 @@ export default async function ProgrammaticPage({ params }: PageProps) {
                   {(slug === "meeting-rooms" || slug === "conference-hall") ? (
                     <li>
                       <Link href="/blog/meeting-rooms-conference-booking-gomti-nagar">
-                        Meeting room booking in Gomti Nagar
+                        How to book a meeting room: checklist
                       </Link>
                     </li>
                   ) : null}

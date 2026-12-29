@@ -27,13 +27,13 @@ const relatedWorkspaces = [
   { href: "/dedicated-desk", label: "Dedicated desks" },
   { href: "/hot-desk", label: "Hot desks" },
   { href: "/virtual-office", label: "Virtual office" },
-  { href: "/meeting-rooms", label: "Meeting rooms" },
+  { href: "/meeting-rooms", label: "Meeting rooms in Gomti Nagar" },
   { href: "/conference-hall", label: "Conference halls" },
   { href: "/pricing", label: "Published pricing" },
   { href: "/blog/coworking-space-pricing-lucknow-2026", label: "Coworking pricing in Lucknow (2026)" },
   {
     href: "/blog/meeting-rooms-conference-booking-gomti-nagar",
-    label: "Meeting rooms in Gomti Nagar",
+    label: "How to book a meeting room",
   },
 ];
 

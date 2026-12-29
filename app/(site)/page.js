@@ -305,7 +305,7 @@ export default async function HomePage() {
                   Three Vibhuti Khand floors with clear published rates: Cyber Heights, Bhavya Corporate Tower and Experion. All three are open 24 hours, and Bhavya is open on Sundays too.
                 </p>
                 <p className="about-main-paragraph mb-0">
-                  <Link href="/gomti-nagar">Compare Cyber Heights, Bhavya and Experion →</Link>
+                  <Link href="/gomti-nagar">Compare our coworking spaces in Gomti Nagar →</Link>
                 </p>
               </div>
             </div>

@@ -173,7 +173,7 @@ export default function SpacesPage() {
                 coworking space pricing in Lucknow (2026)
               </Link>
               . Hourly rooms are covered in{" "}
-              <Link href="/blog/meeting-rooms-conference-booking-gomti-nagar">
+              <Link href="/meeting-rooms">
                 meeting room booking in Gomti Nagar
               </Link>
               .

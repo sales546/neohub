@@ -179,7 +179,7 @@ export const serviceData: Record<ServiceSlug, {
     name: 'Meeting Rooms',
     metaTitle: 'Meeting Rooms in Gomti Nagar Lucknow | From ₹500/hr | NeoHub',
     metaDescription: 'Book hourly meeting and conference rooms in Gomti Nagar: ₹500/hr at Cyber Heights and Bhavya, ₹600/hr at Experion. Open to members and non-members. Book now.',
-    bannerTitle: 'Meeting Rooms & Conference Booking in Gomti Nagar',
+    bannerTitle: 'Meeting Rooms & Conference Rooms in Gomti Nagar, Lucknow',
     heroTitle: 'Rates by centre',
     ctaLabel: 'Book a Room',
     lead: 'Book hourly meeting and conference rooms at NeoHub in Gomti Nagar — members and external teams. Rooms include HD screens or a projector, video-conferencing gear, whiteboard, Wi-Fi, and beverages. Rates start at ₹500/hr at Cyber Heights and Bhavya, and ₹600/hr at Experion. Call +91 70004 81286, use the contact form, or WhatsApp to check the same-day calendar.',

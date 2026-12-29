@@ -85,7 +85,7 @@ export default function GalleryPage() {
               <p>
                 Use the gallery to get a sense of workspace styles, and use the centre cards below for
                 addresses, seats, and hours. Meeting rooms are booked by the hour — see{" "}
-                <Link href="/blog/meeting-rooms-conference-booking-gomti-nagar">
+                <Link href="/meeting-rooms">
                   meeting room booking in Gomti Nagar
                 </Link>
                 .

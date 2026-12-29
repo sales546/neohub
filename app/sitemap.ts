@@ -12,33 +12,33 @@ export const dynamic = 'force-dynamic';
  * unchanged — so bump the entry here when a page's content actually changes.
  */
 const CONTENT_UPDATED: Record<string, string> = {
-  '': '2026-12-02',
-  '/about-us': '2026-12-02',
-  '/spaces': '2026-12-02',
+  '': '2026-12-29',
+  '/about-us': '2026-12-29',
+  '/spaces': '2026-12-29',
   '/pricing': '2026-12-02',
-  '/gallery': '2026-12-02',
-  '/faqs': '2026-09-11',
+  '/gallery': '2026-12-29',
+  '/faqs': '2026-12-29',
   '/contact': '2026-12-02',
   '/privacy-policy': '2026-07-25',
   '/terms': '2026-07-25',
-  '/gomti-nagar': '2026-12-02',
-  '/vibhuti-khand': '2026-09-07',
-  '/hazratganj': '2026-12-02',
-  '/aliganj': '2026-12-02',
-  '/indira-nagar': '2026-12-02',
+  '/gomti-nagar': '2026-12-29',
+  '/vibhuti-khand': '2026-12-29',
+  '/hazratganj': '2026-12-29',
+  '/aliganj': '2026-12-29',
+  '/indira-nagar': '2026-12-29',
   '/private-cabins': '2026-12-02',
   '/dedicated-desk': '2026-12-02',
   '/hot-desk': '2026-12-02',
   '/virtual-office': '2026-12-02',
-  '/meeting-rooms': '2026-12-02',
+  '/meeting-rooms': '2026-12-29',
   '/conference-hall': '2026-12-02',
   '/office-space-for-rent-lucknow': '2026-09-07',
   '/managed-office-gomti-nagar': '2026-09-07',
   '/gst-registration-lucknow': '2026-09-07',
   '/company-registration-lucknow': '2026-09-07',
-  '/levana-cyber-heights': '2026-09-11',
-  '/bhavya-corporate-tower': '2026-09-11',
-  '/experion': '2026-09-11'
+  '/levana-cyber-heights': '2026-12-29',
+  '/bhavya-corporate-tower': '2026-12-29',
+  '/experion': '2026-12-29'
 };
 
 const FALLBACK_UPDATED = '2026-07-25';

@@ -43,9 +43,9 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
 
 <h2>Where the three NeoHub floors actually are</h2>
 <ul>
-  <li><a href="/levana-cyber-heights">Levana Cyber Heights</a> — 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan. 130+ seats. 9am–5pm, Monday–Saturday.</li>
-  <li><a href="/bhavya-corporate-tower">Bhavya Corporate Tower</a> — 4th Floor, Vijaipur Colony. 500 seats. Open 24 hours.</li>
-  <li><a href="/experion">Experion</a> — 6th Floor, 611. 300+ seats. 9am–10pm.</li>
+  <li><a href="/levana-cyber-heights">Levana Cyber Heights</a> — 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan. 130+ seats. Open 24 hours, Monday–Saturday.</li>
+  <li><a href="/bhavya-corporate-tower">Bhavya Corporate Tower</a> — 4th Floor, Vijaipur Colony. 500 seats. Open 24 hours, every day.</li>
+  <li><a href="/experion">Experion</a> — 6th Floor, 611. 300+ seats. Open 24 hours, Monday–Saturday.</li>
 </ul>
 <p>Phone for tours is <a href="tel:+917000481286">+91 70004 81286</a>. Email <a href="mailto:contact@neohubspaces.in">contact@neohubspaces.in</a>.</p>
 
@@ -70,8 +70,8 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
 <h2>Which NeoHub floor to tour first</h2>
 <ul>
   <li><strong>Cyber Heights</strong> if you want the fastest first tour and published desk rates from ₹5,500/month + GST.</li>
-  <li><strong>Bhavya</strong> if you leave home after 8pm or need a 24-hour floor.</li>
-  <li><strong>Experion</strong> if you already work that block or want later evening access (until 10pm).</li>
+  <li><strong>Bhavya</strong> if you work Sundays or need the largest floor.</li>
+  <li><strong>Experion</strong> if you already work that block.</li>
 </ul>
 
 <h2>FAQs</h2>
@@ -90,7 +90,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
     slug: "24-hour-coworking-lucknow-bhavya-tower",
     title: "24-Hour Coworking in Lucknow: What Bhavya Tower Actually Offers",
     excerpt:
-      "Only one NeoHub floor is 24 hours — Bhavya Corporate Tower, 500 seats. How night access differs from Cyber Heights (9–5) and Experion (9–10).",
+      "All three NeoHub centres are open 24 hours. Bhavya Corporate Tower, with 500 seats, is the one that also opens on Sundays. What to expect at night.",
     cover_image_url: "/assets/blog-covers/neohub-startup-floor.webp",
     cover_image_alt: "Evening coworking floor at NeoHub Bhavya Tower, Lucknow",
     author: "NeoHub Team",
@@ -103,14 +103,14 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
     published_at: "2026-09-07T19:00:00.000Z",
     meta_title: "24-Hour Coworking Lucknow | Bhavya Tower NeoHub",
     meta_description:
-      "NeoHub’s 24-hour floor is Bhavya Corporate Tower in Gomti Nagar (500 seats). Compare night access with Cyber Heights and Experion before you book.",
+      "24-hour coworking in Gomti Nagar, Lucknow. Bhavya Corporate Tower (500 seats) is open every day; Cyber Heights and Experion are open Monday to Saturday.",
     focus_keyword: "24 hour coworking lucknow",
     reading_time_min: 7,
     body_html: `
-<p>“24/7 coworking Lucknow” is a real search. It is also a phrase marketplaces stamp on listings that close at 6pm. In the NeoHub network only <a href="/bhavya-corporate-tower">Bhavya Corporate Tower</a> is open 24 hours. Cyber Heights is 9am–5pm Monday–Saturday. Experion is 9am–10pm. If your workday starts after dinner, the building name matters more than the brand name.</p>
+<p>“24/7 coworking Lucknow” is a real search. It is also a phrase marketplaces stamp on listings that close at 6pm. All three NeoHub centres are open 24 hours with staff on site. <a href="/bhavya-corporate-tower">Bhavya Corporate Tower</a> is open every day. Cyber Heights and Experion are open Monday to Saturday and closed on Sundays.</p>
 
 <h2>What 24-hour access means at Bhavya</h2>
-<p>The centre is on the 4th Floor of Bhavya Corporate Tower, Vijaipur Colony, Vibhuti Khand, Gomti Nagar — 500 seats. Members on that floor can enter with their access credentials at night and on Sundays. Reception and pantry staffing thin out after the business day; the lights, internet and desks stay on. That is the distinction: a staffed lobby until evening, a secure floor after that.</p>
+<p>The centre is on the 4th Floor of Bhavya Corporate Tower, Vijaipur Colony, Vibhuti Khand, Gomti Nagar — 500 seats. The floor is open day and night, every day of the week, including Sundays. Staff are on site through the night, and visitors can walk in.</p>
 
 <h2>Who actually needs it</h2>
 <ul>
@@ -118,7 +118,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
   <li>Founders who write or ship after client hours and do not want a home office.</li>
   <li>Companies putting 20+ seats in one contiguous plan — Bhavya is the high-capacity floor.</li>
 </ul>
-<p>If you work a standard 9–6 and only want Saturday mornings, Cyber Heights is enough. If you leave at 8 or 9pm, Experion covers you without paying for unused night hours.</p>
+<p>If you never work Sundays, Cyber Heights and Experion also cover nights from Monday to Saturday. Pick by location, team size and rate.</p>
 
 <h2>Published starting rates (plus GST)</h2>
 <table>
@@ -134,16 +134,16 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
 <p>Cabin prices are per room, not per seat. A 5-seat cabin at ₹20,000 is ₹4,000/seat before GST.</p>
 
 <h2>Directory listings often get this wrong</h2>
-<p>CoFynd and Qdesq still show NeoHub hours as 10am–6pm with Saturday closed. That is not Bhavya, and it is not even Cyber Heights (9am–5pm, Saturday open). When you tour, ask which floor the quote is for and whether night access is card-based or “call the manager”.</p>
+<p>CoFynd and Qdesq still show NeoHub hours as 10am–6pm with Saturday closed. That is out of date: all three centres are open 24 hours, Saturdays included. When you tour, ask which floor the quote is for.</p>
 
 <h2>FAQs</h2>
 <h3>Are all three NeoHub centres 24 hours?</h3>
-<p>No. Only Bhavya. Treat any marketplace badge that says otherwise as stale.</p>
-<h3>Can I use Cyber Heights by day and Bhavya at night?</h3>
+<p>Yes. Bhavya is open 24 hours every day. Cyber Heights and Experion are open 24 hours Monday to Saturday and closed on Sundays.</p>
+<h3>Can I use Cyber Heights in the week and Bhavya on Sundays?</h3>
 <p>Yes, if your plan includes multi-location access. Ask for that in the proposal so it is written down.</p>
 <h3>Is parking available after midnight?</h3>
 <p>Tower parking rules follow the building, not just the coworking floor. Confirm a night slot on the tour if your team drives.</p>
-<p>Tour Bhavya first if night hours are the reason you are switching: <a href="/contact">book with +91 70004 81286</a>.</p>
+<p>Tour Bhavya first if you need Sundays as well as nights: <a href="/contact">book with +91 70004 81286</a>.</p>
 `.trim(),
   }),
 
@@ -190,7 +190,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
 </ul>
 
 <h2>How to choose the building on the certificate</h2>
-<p>Use Cyber Heights if your CA already knows that pin. Use Bhavya if you expect to convert the virtual office into a 24-hour cabin later. Use Experion if that tower is already on vendor paperwork. Do not list all three on one GST application.</p>
+<p>Use Cyber Heights if your CA already knows that pin. Use Bhavya if you expect to move into a cabin on our largest floor later. Use Experion if that tower is already on vendor paperwork. Do not list all three on one GST application.</p>
 
 <h2>FAQs</h2>
 <h3>Can a Delhi founder take a Lucknow GST address?</h3>
@@ -252,7 +252,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
 <h2>Operators you will actually see in Gomti Nagar</h2>
 <p>This is not a paid ranking. It is the set of names that currently appear on CoFynd, myHQ, Qdesq, Coworker and Google Maps for Lucknow coworking.</p>
 <ul>
-  <li><strong>NeoHub</strong> — Cyber Heights (130+ seats), Bhavya (500 seats, 24 hours), Experion (300+). Combined 900+ seats in Vibhuti Khand.</li>
+  <li><strong>NeoHub</strong> — Cyber Heights (130+ seats), Bhavya (500 seats), Experion (300+). Combined 900+ seats in Vibhuti Khand, all open 24 hours.</li>
   <li><strong>Awfis</strong> — Fun Republic Mall, Gomti Nagar. National brand, strong day-pass and meeting-room inventory.</li>
   <li><strong>Regus</strong> — also in Levana Cyber Heights. Strong on serviced offices and meeting rooms; different product mix from a local coworking floor.</li>
   <li><strong>Incuspaze / Summit Space</strong> — multiple Gomti Nagar towers including Summit Building. Visible for private cabins and virtual office.</li>
@@ -266,7 +266,7 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
   <li><strong>Pick the locality, then the building.</strong> If your team lives in Indira Nagar or works around Indira Gandhi Pratishthan, Vibhuti Khand wins on commute. Hazratganj operators win only if your customers are already there.</li>
   <li><strong>Match product to noise.</strong> Freelancers: hot desk. Reserved seat: dedicated desk. Daily client calls: cabin. GST filing: virtual office. Two-hour demo: meeting room. Do not rent a cabin for a two-day-a-week presence.</li>
   <li><strong>Ask for the unit.</strong> Per seat vs per cabin vs per hour. Write it on the proposal.</li>
-  <li><strong>Check hours and access.</strong> Only Bhavya in the NeoHub network is 24 hours. “24/7 coworking Lucknow” is a real differentiator — but only if the centre is actually staffed or card-access at night.</li>
+  <li><strong>Check hours and access.</strong> All three NeoHub centres are open 24 hours, and Bhavya is open on Sundays too. “24/7 coworking Lucknow” is a real differentiator — but only if the centre is actually staffed or card-access at night.</li>
   <li><strong>Tour two buildings, not ten marketplace pages.</strong> Photos lie. Internet, parking and pantry do not.</li>
 </ol>
 
@@ -306,14 +306,14 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
     focus_keyword: "coworking space in gomti nagar",
     reading_time_min: 8,
     body_html: `
-<p>The best coworking space in Gomti Nagar is the one that matches your team size, privacy needs, and commute — not just the cheapest desk on a brochure. In Vibhuti Khand, that usually means checking hours (only one NeoHub floor is 24 hours), cabin vs desk, internet failover, parking, and published monthly cost before you sign.</p>
+<p>The best coworking space in Gomti Nagar is the one that matches your team size, privacy needs, and commute — not just the cheapest desk on a brochure. In Vibhuti Khand, that usually means checking hours (all three NeoHub centres are open 24 hours, but only Bhavya on Sundays), cabin vs desk, internet failover, parking, and published monthly cost before you sign.</p>
 
 <table>
   <thead>
     <tr><th>Check</th><th>Why it matters</th><th>What NeoHub publishes</th></tr>
   </thead>
   <tbody>
-    <tr><td>Hours</td><td>Marketplace listings often stamp 24/7 on daytime floors.</td><td>Bhavya is 24 hours. Cyber Heights reception 9 AM–5 PM. Experion 9 AM–10 PM.</td></tr>
+    <tr><td>Hours</td><td>Marketplace listings often stamp 24/7 on daytime floors.</td><td>All three are open 24 hours. Bhavya every day; Cyber Heights and Experion Monday to Saturday.</td></tr>
     <tr><td>Cabin vs desk</td><td>Cabin prices are per room, not per seat.</td><td>Desks from ₹5,500/mo + GST. Cabins from ₹20,000/cabin/mo + GST (₹25,000 at Experion).</td></tr>
     <tr><td>Internet failover</td><td>Client demos fail without a second fibre path.</td><td>Dual-fiber links with automated failover on the floors.</td></tr>
     <tr><td>Parking</td><td>Visitor bays differ by tower.</td><td>Ask on the tour which basement or ground-level bays apply. Do not assume every centre is identical.</td></tr>
@@ -337,9 +337,9 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
 <h2>NeoHub’s footprint in Gomti Nagar</h2>
 <p>NeoHub currently operates three centres in the same business district:</p>
 <ul>
-  <li><strong>Levana Cyber Heights</strong> — 130+ seats, workstation from ₹5,500/month + GST, cabin from ₹20,000/month + GST, reception 9 AM–5 PM</li>
-  <li><strong>Bhavya Corporate Tower</strong> — 500 seats, open 24 hours, same desk and cabin starting rates as Cyber Heights</li>
-  <li><strong>Experion, Vibhuti Khand</strong> — 300+ seats, workstation from ₹6,500/month + GST, cabin from ₹25,000/month + GST, 9 AM–10 PM</li>
+  <li><strong>Levana Cyber Heights</strong> — 130+ seats, workstation from ₹5,500/month + GST, cabin from ₹20,000/month + GST, open 24 hours Monday to Saturday</li>
+  <li><strong>Bhavya Corporate Tower</strong> — 500 seats, open 24 hours every day, same desk and cabin starting rates as Cyber Heights</li>
+  <li><strong>Experion, Vibhuti Khand</strong> — 300+ seats, workstation from ₹6,500/month + GST, cabin from ₹25,000/month + GST, open 24 hours Monday to Saturday</li>
 </ul>
 <p>Conference booking starts at ₹500/hour at Cyber Heights and Bhavya, and ₹600/hour at Experion. That mix lets a five-person startup begin on workstations and move into a cabin in the same neighbourhood when headcount jumps.</p>
 

@@ -14,8 +14,8 @@ export default function CentreComparison({ product, priceKey = undefined }) {
     <div className="seo-card">
       <h2 className="seo-card-title">Where to get {product} in Gomti Nagar</h2>
       <p className="seo-lead" style={{ textAlign: "left", margin: "0 0 16px" }}>
-        All three NeoHub centres are in Vibhuti Khand, Gomti Nagar. Only Bhavya Corporate Tower is
-        open 24 hours.
+        All three NeoHub centres are in Vibhuti Khand, Gomti Nagar. They are open 24 hours;
+        Cyber Heights and Experion close on Sundays.
       </p>
       <div className="seo-compare-wrap">
         <table className="seo-compare-table">

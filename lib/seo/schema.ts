@@ -59,23 +59,14 @@ export function getOrganizationSchema() {
   };
 }
 
+/** Every centre is open 24 hours; a day left out of dayOfWeek means closed. Keep in step with the Google profiles. */
 function centreHours(centre: (typeof neoHubAddresses)[number]) {
-  const hours = centre.hours || "";
-  if (/24/i.test(hours)) {
-    return {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: "00:00",
-      closes: "23:59",
-    };
-  }
-  // Experion Google: 9 am–10 pm; Cyber Heights Google: 9 am–5 pm
-  const closes = /10\s*pm/i.test(hours) ? "22:00" : "17:00";
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   return {
     "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    opens: "09:00",
-    closes,
+    dayOfWeek: centre.hours.includes("Mon–Sat") ? days : [...days, "Sunday"],
+    opens: "00:00",
+    closes: "23:59",
   };
 }
 

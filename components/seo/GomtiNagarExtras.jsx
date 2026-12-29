@@ -25,7 +25,7 @@ export default function GomtiNagarExtras() {
       <div className="seo-card">
         <h2 className="seo-card-title">Compare the three Gomti Nagar centres</h2>
         <p className="seo-lead" style={{ textAlign: "left", margin: "0 0 16px" }}>
-          Only Bhavya is 24 hours. Cyber Heights reception is 9 AM–5 PM. Experion is 9 AM–10 PM.
+          All three are open 24 hours. Cyber Heights and Experion close on Sundays; Bhavya does not.
           Desk rates below are published starting prices; cabin prices are per cabin, not per seat.
         </p>
         <div className="seo-compare-wrap">

@@ -86,7 +86,7 @@ const localityData: Record<LocalitySlug, {
     metaDescription: 'Compare NeoHub’s Gomti Nagar centres side by side: Cyber Heights, Bhavya (open 24h) and Experion. Seats, hours and desk prices. Tour all three in one visit.',
     bannerTitle: 'Compare NeoHub’s 3 Centres in Gomti Nagar',
     slogan: 'Cyber Heights, Bhavya or Experion: which centre fits your team?',
-    description: 'NeoHub runs three coworking centres in Vibhuti Khand, Gomti Nagar: Levana Cyber Heights (130+ seats, reception 9 AM–5 PM), Bhavya Corporate Tower (500 seats, open 24 hours), and Experion (300+ seats, 9 AM–10 PM). Dedicated desks start at ₹5,500/mo + GST, private cabins from ₹20,000/cabin/mo + GST, and meeting rooms from ₹500/hr. Book a tour within 24 hours on +91 70004 81286.',
+    description: 'NeoHub runs three coworking centres in Vibhuti Khand, Gomti Nagar: Levana Cyber Heights (130+ seats), Bhavya Corporate Tower (500 seats), and Experion (300+ seats). All three are open 24 hours; Cyber Heights and Experion close on Sundays. Dedicated desks start at ₹5,500/mo + GST, private cabins from ₹20,000/cabin/mo + GST, and meeting rooms from ₹500/hr. Book a tour within 24 hours on +91 70004 81286.',
     landmarks: ['Indira Gandhi Pratishthan', 'Levana Cyber Heights', 'Taj Mahal Palace Lucknow', 'One Awadh Center Mall'],
     mapEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d444.89040154230764!2d81.00968106592566!3d26.867826200000007!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399be3f2ba4b28db%3A0x5fa240616cd71f28!2sNeohub%20-%20Levana%20-%20Co-Working%20Spaces!5e0!3m2!1sen!2sin!4v1755697550688!5m2!1sen!2sin',
     faqs: [
@@ -96,7 +96,7 @@ const localityData: Record<LocalitySlug, {
       },
       {
         question: 'What are NeoHub’s hours in Gomti Nagar?',
-        answer: 'Bhavya Corporate Tower is open 24 hours. Cyber Heights reception runs 9:00 AM–5:00 PM. Experion runs 9:00 AM–10:00 PM. Private cabin members can request extended access — confirm hours when you book a tour.'
+        answer: 'All three centres are open 24 hours with staff on site. Bhavya Corporate Tower is open every day; Cyber Heights and Experion are open Monday to Saturday and closed on Sundays.'
       },
       {
         question: 'How much does a dedicated desk cost in Gomti Nagar?',
@@ -135,11 +135,11 @@ const localityData: Record<LocalitySlug, {
       },
       {
         question: 'Which NeoHub buildings are in Vibhuti Khand?',
-        answer: 'All three: Levana Cyber Heights (130+ seats), Bhavya Corporate Tower (500 seats, 24 hours), and Experion (300+ seats). Combined inventory is 900+ seats in the same district.'
+        answer: 'All three: Levana Cyber Heights (130+ seats), Bhavya Corporate Tower (500 seats), and Experion (300+ seats). Combined inventory is 900+ seats in the same district.'
       },
       {
         question: 'Is there 24-hour coworking in Vibhuti Khand?',
-        answer: 'Yes. Bhavya Corporate Tower is open 24 hours. Cyber Heights and Experion follow daytime hours (9 AM–5 PM and 9 AM–10 PM). Confirm access cards on the tour if your team works late.'
+        answer: 'Yes, at all three NeoHub centres. Bhavya Corporate Tower is open 24 hours every day. Cyber Heights and Experion are open 24 hours Monday to Saturday and closed on Sundays.'
       },
       {
         question: 'What does a private cabin cost in Vibhuti Khand?',
@@ -161,7 +161,7 @@ const localityData: Record<LocalitySlug, {
     metaDescription: 'NeoHub has no Hazratganj centre. Our Gomti Nagar centres are 8–9 km away: 15–25 min by car off-peak, or Red Line to Indira Nagar plus a short auto. See routes.',
     bannerTitle: 'Coworking Near Hazratganj: Commute Guide to NeoHub',
     slogan: '8–9 km by road, 15–25 minutes off-peak, or the Red Line to Indira Nagar',
-    description: 'NeoHub has no building in Hazratganj. Our centres are in Vibhuti Khand, Gomti Nagar, about 8–9 km away: Levana Cyber Heights, Bhavya Corporate Tower (open 24 hours) and Experion. Most members drive via Rana Pratap Marg and Lohia Path, or ride the Red Line from Hazratganj to Indira Nagar and take an auto for the last 2.5–3 km. Below are the routes, peak-hour times, metro and bus options.',
+    description: 'NeoHub has no building in Hazratganj. Our centres are in Vibhuti Khand, Gomti Nagar, about 8–9 km away: Levana Cyber Heights, Bhavya Corporate Tower and Experion, all open 24 hours (Bhavya on Sundays too). Most members drive via Rana Pratap Marg and Lohia Path, or ride the Red Line from Hazratganj to Indira Nagar and take an auto for the last 2.5–3 km. Below are the routes, peak-hour times, metro and bus options.',
     landmarks: ['Hazratganj Metro Station', 'Sahara Ganj Mall', 'Lucknow GPO', 'General Post Office'],
     mapEmbedUrl: directionsEmbed('Hazratganj, Lucknow, Uttar Pradesh'),
     commute: {
@@ -206,7 +206,7 @@ const localityData: Record<LocalitySlug, {
     metaDescription: 'NeoHub has no Aliganj centre. Our Gomti Nagar centres are 10–12 km away, 25–35 min by car off-peak via Faizabad Road. Routes, buses and virtual office plans.',
     bannerTitle: 'Coworking Near Aliganj: Commute Guide to NeoHub',
     slogan: '10–12 km by road, 25–35 minutes off-peak, and driving beats the metro',
-    description: 'NeoHub has no building in Aliganj. Our centres are in Vibhuti Khand, Gomti Nagar, about 10–12 km away: Levana Cyber Heights, Bhavya Corporate Tower (open 24 hours) and Experion. Aliganj has no metro station, so most members drive via Kapoorthala, Badshah Nagar and Faizabad Road. Teams that only need a registered address use our Gomti Nagar virtual office instead of commuting.',
+    description: 'NeoHub has no building in Aliganj. Our centres are in Vibhuti Khand, Gomti Nagar, about 10–12 km away: Levana Cyber Heights, Bhavya Corporate Tower and Experion, all open 24 hours (Bhavya on Sundays too). Aliganj has no metro station, so most members drive via Kapoorthala, Badshah Nagar and Faizabad Road. Teams that only need a registered address use our Gomti Nagar virtual office instead of commuting.',
     landmarks: ['Aliganj Post Office', 'Kapoorthala Commercial Complex', 'Chandra Shekhar Azad Park'],
     mapEmbedUrl: directionsEmbed('Aliganj, Lucknow, Uttar Pradesh'),
     commute: {
@@ -251,7 +251,7 @@ const localityData: Record<LocalitySlug, {
     metaDescription: 'NeoHub’s Gomti Nagar centres are 3–5 km from Indira Nagar: 10–20 min by car off-peak, the nearest metro stop, and bus routes 16 and 103. Plan your commute here.',
     bannerTitle: 'Coworking Near Indira Nagar: Commute Guide to NeoHub',
     slogan: '3–5 km, 10–20 minutes off-peak: the shortest commute we serve',
-    description: 'NeoHub has no building in Indira Nagar, but it is the shortest commute of any area we serve: about 3–5 km to Vibhuti Khand, Gomti Nagar, home to our Levana Cyber Heights, Bhavya Corporate Tower (open 24 hours) and Experion centres. Indira Nagar station is the closest metro stop to our building, and city bus routes 16 and 103 run to Polytechnic in Vibhuti Khand.',
+    description: 'NeoHub has no building in Indira Nagar, but it is the shortest commute of any area we serve: about 3–5 km to Vibhuti Khand, Gomti Nagar, home to our Levana Cyber Heights, Bhavya Corporate Tower and Experion centres, all open 24 hours (Bhavya on Sundays too). Indira Nagar station is the closest metro stop to our building, and city bus routes 16 and 103 run to Polytechnic in Vibhuti Khand.',
     landmarks: ['Indira Nagar Metro Station', 'Bhootnath Market', 'Shalimar Metropolis Mall'],
     mapEmbedUrl: directionsEmbed('Indira Nagar, Lucknow, Uttar Pradesh'),
     commute: {

@@ -120,7 +120,7 @@ export function buildCampaignKit(input: { keyword: string; title?: string }): Ca
 <h2>${outline[0]}</h2>
 <p>Most ${keyword} searches in Lucknow are from teams comparing a cabin, a dedicated desk, or a virtual-office address — not a 3-year bare-shell lease. NeoHub answers that product in Vibhuti Khand, Gomti Nagar.</p>
 <h2>${outline[1]}</h2>
-<p>We operate at ${CENTRES}. Bhavya is the 24-hour floor. Cyber Heights is the original 130+ seat pin opposite Indira Gandhi Pratishthan. Experion sits a rate step above (desks from ₹6,500, cabins from ₹25,000).</p>
+<p>We operate at ${CENTRES}. All three are open 24 hours, and Bhavya is open on Sundays too. Cyber Heights is the original 130+ seat pin opposite Indira Gandhi Pratishthan. Experion sits a rate step above (desks from ₹6,500, cabins from ₹25,000).</p>
 <h2>${outline[2]}</h2>
 <ul>
 <li>Dedicated desks from ₹5,500/seat/month + GST (₹6,500 at Experion)</li>

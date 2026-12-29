@@ -60,7 +60,7 @@ const spacesCarousel = [
     desc: "Secure, lockable cabins tailored for startups and businesses requiring high privacy and dedicated bandwidth.",
     image: "/assets/spaces-private-cabins.webp",
     alt: "Private office spaces at NeoHub Lucknow",
-    info: [["Capacity", "4–15 seats"], ["Status", "Available"], ["Access", "24/7 (Bhavya)"], ["Type", "Private Cabin"], ["WiFi", "Gigabit"], ["From", "₹20,000/mo"]],
+    info: [["Capacity", "4–15 seats"], ["Status", "Available"], ["Access", "24 hours"], ["Type", "Private Cabin"], ["WiFi", "Gigabit"], ["From", "₹20,000/mo"]],
   },
   {
     title: "Flexible Hot Desking",
@@ -92,7 +92,7 @@ const spacesCarousel = [
     desc: "Your own reserved desk in a shared environment, complete with lockable drawers and premium ergonomic chairs.",
     image: "/assets/spaces-workstations.webp",
     alt: "Dedicated desks and ergonomic workstations",
-    info: [["Desk", "Reserved"], ["Status", "Available"], ["Access", "24/7 (Bhavya)"], ["Type", "Workstation"], ["WiFi", "Gigabit"], ["From", "₹5,500/mo"]],
+    info: [["Desk", "Reserved"], ["Status", "Available"], ["Access", "24 hours"], ["Type", "Workstation"], ["WiFi", "Gigabit"], ["From", "₹5,500/mo"]],
   },
   {
     title: "State-of-the-Art Conference Rooms",
@@ -116,7 +116,7 @@ const spacesCarousel = [
     desc: "Fully furnished, private suites configured for team sizes of 5 to 50+ members with custom server and networking options.",
     image: "/assets/spaces-enterprise.webp",
     alt: "Business opportunities and networking lounges",
-    info: [["Teams", "5–50+"], ["Status", "Available"], ["Access", "24/7 (Bhavya)"], ["Type", "Enterprise"], ["WiFi", "Dedicated"], ["From", "Custom"]],
+    info: [["Teams", "5–50+"], ["Status", "Available"], ["Access", "24 hours"], ["Type", "Enterprise"], ["WiFi", "Dedicated"], ["From", "Custom"]],
   },
 ];
 
@@ -302,7 +302,7 @@ export default async function HomePage() {
               </div>
               <div className="col-xl-5 col-lg-6 col-md-6 text-md-start text-center align-self-center ps-lg-4 aos-init" data-aos="fade-left">
                 <p className="about-main-paragraph">
-                  Three Vibhuti Khand floors with clear published rates: Cyber Heights for daytime teams, Bhavya Corporate Tower for 24-hour operations, and Experion for evening access.
+                  Three Vibhuti Khand floors with clear published rates: Cyber Heights, Bhavya Corporate Tower and Experion. All three are open 24 hours, and Bhavya is open on Sundays too.
                 </p>
                 <p className="about-main-paragraph mb-0">
                   <Link href="/gomti-nagar">Compare Cyber Heights, Bhavya and Experion →</Link>

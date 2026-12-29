@@ -40,12 +40,12 @@ const faqData = [
   {
     question: "Where is NeoHub Coworking Space located in Lucknow?",
     answer:
-      "NeoHub has three coworking centres in Gomti Nagar: (1) Levana Cyber Heights, 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan — +91 70004 81286; (2) Bhavya Corporate Tower, 4th Floor — +91 70004 81286, open 24 hours; (3) Experion, 6th Floor, 611 — 9:00 AM–10:00 PM. See our Contact page for directions.",
+      "NeoHub has three coworking centres in Gomti Nagar: (1) Levana Cyber Heights, 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan — +91 70004 81286; (2) Bhavya Corporate Tower, 4th Floor — +91 70004 81286; (3) Experion, 6th Floor, 611 — +91 70004 81286. See our Contact page for directions.",
   },
   {
     question: "What are the operating hours of NeoHub?",
     answer:
-      "Bhavya Corporate Tower (primary) is open 24 hours. Cyber Heights (Levana) is 9:00 AM–5:00 PM. Experion is 9:00 AM–10:00 PM. Confirm current hours when you book a tour; private cabin members can request extended access options.",
+      "All three centres are open 24 hours with staff on site. Bhavya Corporate Tower is open every day. Cyber Heights (Levana) and Experion are open Monday to Saturday and closed on Sundays.",
   },
   {
     question: "Do you serve teams from Hazratganj, Aliganj, and Indira Nagar?",

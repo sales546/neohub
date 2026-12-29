@@ -31,7 +31,7 @@ const tabsData = [
   },
   {
     title: "Three Centres",
-    content: "Cyber Heights (130+ seats, 9 AM–5 PM), Bhavya Corporate Tower (500 seats, open 24 hours), and Experion (300+ seats, 9 AM–10 PM) — all in Vibhuti Khand.",
+    content: "Cyber Heights (130+ seats), Bhavya Corporate Tower (500 seats) and Experion (300+ seats), all in Vibhuti Khand and open 24 hours. Cyber Heights and Experion close on Sundays.",
   },
   {
     title: "Our Commitment",

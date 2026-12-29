@@ -58,21 +58,21 @@ const centresData = [
     href: "/levana-cyber-heights",
     image: "/assets/spaces-coworking.webp",
     description:
-      "130+ seats on the 2nd floor opposite Indira Gandhi Pratishthan. Desks from ₹5,500/mo + GST, reception 9 AM–5 PM.",
+      "130+ seats on the 2nd floor opposite Indira Gandhi Pratishthan. Desks from ₹5,500/mo + GST. Open 24 hours, Monday to Saturday.",
   },
   {
     title: "Bhavya Corporate Tower",
     href: "/bhavya-corporate-tower",
     image: "/assets/spaces-enterprise.webp",
     description:
-      "500 seats on the 4th floor, Vijaipur Colony — open 24 hours. NeoHub's largest floor in Vibhuti Khand.",
+      "500 seats on the 4th floor, Vijaipur Colony. Open 24 hours, every day. NeoHub's largest floor in Vibhuti Khand.",
   },
   {
     title: "Experion",
     href: "/experion",
     image: "/assets/spaces-events.webp",
     description:
-      "300+ seats on the 6th floor of Experion, Vibhuti Khand. Desks from ₹6,500/mo + GST. Open 9 AM–10 PM.",
+      "300+ seats on the 6th floor of Experion, Vibhuti Khand. Desks from ₹6,500/mo + GST. Open 24 hours, Monday to Saturday.",
   },
 ];
 

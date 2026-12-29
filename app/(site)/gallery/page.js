@@ -34,9 +34,8 @@ export default function GalleryPage() {
               <a href={`mailto:${siteContact.email}`}>{siteContact.email}</a>.
             </p>
             <p>
-              Inventory sits in three buildings in Vibhuti Khand. Hours and starting rates differ
-              by floor — Cyber Heights is a daytime centre, Bhavya is the 24-hour floor, and Experion
-              runs into the evening. Compare them in{" "}
+              Inventory sits in three buildings in Vibhuti Khand, all open 24 hours. Bhavya is also
+              open on Sundays, and starting rates are higher at Experion. Compare them in{" "}
               <Link href="/blog/neohub-locations-cyber-heights-bhavya-experion">
                 Cyber Heights, Bhavya, and Experion
               </Link>{" "}

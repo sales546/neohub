@@ -61,10 +61,10 @@ export const seoLandings: Record<string, SeoLanding> = {
     bannerTitle: "NeoHub at Levana Cyber Heights, Gomti Nagar",
     metaTitle: "NeoHub Levana Cyber Heights | Coworking in Vibhuti Khand",
     metaDescription:
-      "130+ seats on the 2nd floor of Levana Cyber Heights, opposite Indira Gandhi Pratishthan. Desks from ₹5,500/mo + GST. Reception 9 AM–5 PM. Book a free tour.",
+      "130+ seats on the 2nd floor of Levana Cyber Heights, opposite Indira Gandhi Pratishthan. Desks from ₹5,500/mo + GST. Open 24 hours, Mon–Sat. Book a free tour.",
     slogan: "The original NeoHub floor in Cyber Heights",
     description:
-      "Levana Cyber Heights is NeoHub’s first Gomti Nagar floor — 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan. 130+ seats, reception 9:00 AM–5:00 PM, and the standard tour building for teams comparing Cyber Heights with Bhavya and Experion. Call +91 70004 81286.",
+      "Levana Cyber Heights is NeoHub’s first Gomti Nagar floor — 2nd Floor, TC-212, opposite Indira Gandhi Pratishthan. 130+ seats, open 24 hours Monday to Saturday, and the standard tour building for teams comparing Cyber Heights with Bhavya and Experion. Call +91 70004 81286.",
     keywords: [
       "levana cyber heights coworking",
       "cyber heights gomti nagar office",
@@ -78,7 +78,7 @@ export const seoLandings: Record<string, SeoLanding> = {
       "Dedicated desks from ₹5,500/seat/month + GST",
       "Private cabins from ₹20,000/cabin/month + GST (typically 4–8 seats)",
       "Meeting rooms from ₹500/hour",
-      "Reception 9:00 AM–5:00 PM; parking in the Cyber Heights complex",
+      "Open 24 hours, Monday to Saturday; parking in the Cyber Heights complex",
       "Walking distance to Indira Gandhi Pratishthan and One Awadh Center Mall",
     ],
     pricing: [
@@ -88,7 +88,7 @@ export const seoLandings: Record<string, SeoLanding> = {
     ],
     related: [
       ...relatedWorkspaces,
-      { href: "/bhavya-corporate-tower", label: "Bhavya Corporate Tower (24 hours)" },
+      { href: "/bhavya-corporate-tower", label: "Bhavya Corporate Tower (open Sundays)" },
       { href: "/experion", label: "Experion" },
       { href: "/gomti-nagar", label: "All Gomti Nagar centres" },
     ],
@@ -105,7 +105,7 @@ export const seoLandings: Record<string, SeoLanding> = {
       {
         question: "What are the hours at Cyber Heights?",
         answer:
-          "Reception runs 9:00 AM–5:00 PM. Cabin members can request extended access — confirm on the tour. For 24-hour access use Bhavya Corporate Tower.",
+          "Open 24 hours Monday to Saturday, with staff on site. Closed on Sundays; Bhavya Corporate Tower is open on Sundays.",
       },
       {
         question: "Is this the same building as Regus or Showffice?",
@@ -134,7 +134,7 @@ export const seoLandings: Record<string, SeoLanding> = {
       "NeoHub’s largest Lucknow floor: 500 seats, open 24 hours, 4th Floor Bhavya Corporate Tower, Vibhuti Khand. Cabins, desks and meeting rooms. Book a free tour.",
     slogan: "500 seats, open 24 hours, in Vijaipur Colony",
     description:
-      "Bhavya Corporate Tower is NeoHub’s largest Lucknow floor and the only centre in the network that is staffed for 24-hour access. 4th Floor, Vijaipur Colony, Vibhuti Khand, Gomti Nagar. Call +91 70004 81286.",
+      "Bhavya Corporate Tower is NeoHub’s largest Lucknow floor, staffed and open 24 hours every day, including Sundays. 4th Floor, Vijaipur Colony, Vibhuti Khand, Gomti Nagar. Call +91 70004 81286.",
     keywords: [
       "bhavya corporate tower coworking",
       "24 hour coworking lucknow",
@@ -145,7 +145,7 @@ export const seoLandings: Record<string, SeoLanding> = {
     mapTitle: "NeoHub at Bhavya Corporate Tower, Vibhuti Khand",
     highlights: [
       "500 seats — the largest NeoHub floor in Lucknow",
-      "Open 24 hours with card/staffed night access",
+      "Open 24 hours every day, with staff on site at night",
       "Dedicated desks from ₹5,500/seat/month + GST",
       "Private cabins from ₹20,000/cabin/month + GST (typically 4–8 seats)",
       "Meeting rooms from ₹500/hour",
@@ -166,7 +166,7 @@ export const seoLandings: Record<string, SeoLanding> = {
       {
         question: "Is NeoHub at Bhavya Tower really 24 hours?",
         answer:
-          "Yes. This is the only NeoHub centre advertised as 24 hours. Night access is card or staffed — confirm the exact process on the tour rather than assuming an unmanned lobby.",
+          "Yes, every day of the week, with staff on site at night. It is also the only NeoHub centre open on Sundays.",
       },
       {
         question: "What is the exact address?",
@@ -188,9 +188,9 @@ export const seoLandings: Record<string, SeoLanding> = {
           "No. Search for NEOHUB at Bhavya Corporate Tower. Each NeoHub centre has its own Maps pin, address and hours.",
       },
       {
-        question: "Can visitors reach the 4th floor after hours?",
+        question: "Can visitors come to the 4th floor at night?",
         answer:
-          "Members with night access can. Visitors should book a daytime tour first. Reception will brief you on tower security.",
+          "Yes. Staff are on site through the night and visitors can walk in. Book ahead if you want a full tour.",
       },
     ],
   },
@@ -201,10 +201,10 @@ export const seoLandings: Record<string, SeoLanding> = {
     bannerTitle: "NeoHub at Experion, Gomti Nagar",
     metaTitle: "NeoHub Experion Gomti Nagar | Coworking & Cabins",
     metaDescription:
-      "300+ seats on the 6th floor of Experion, Vibhuti Khand, Gomti Nagar. Desks from ₹6,500/mo + GST, cabins from ₹25,000/mo. Open 9 AM–10 PM. Book a free tour.",
+      "300+ seats on the 6th floor of Experion, Vibhuti Khand, Gomti Nagar. Desks from ₹6,500/mo + GST, cabins from ₹25,000/mo. Open 24 hours, Mon–Sat. Book a free tour.",
     slogan: "300+ seats on the 6th floor of Experion",
     description:
-      "Experion is NeoHub’s third Vibhuti Khand floor — 6th Floor, 611, Gomti Nagar, Lucknow 226010. Published rates sit a step above Cyber Heights and Bhavya (₹6,500 desks, ₹25,000 cabins). Hours 9:00 AM–10:00 PM. Call +91 70004 81286.",
+      "Experion is NeoHub’s third Vibhuti Khand floor — 6th Floor, 611, Gomti Nagar, Lucknow 226010. Published rates sit a step above Cyber Heights and Bhavya (₹6,500 desks, ₹25,000 cabins). Open 24 hours, Monday to Saturday. Call +91 70004 81286.",
     keywords: [
       "experion gomti nagar coworking",
       "neohub experion lucknow",
@@ -218,7 +218,7 @@ export const seoLandings: Record<string, SeoLanding> = {
       "Dedicated desks from ₹6,500/seat/month + GST",
       "Private cabins from ₹25,000/cabin/month + GST (typically 4–8 seats)",
       "Meeting rooms from ₹600/hour",
-      "Open 9:00 AM–10:00 PM (not 24 hours)",
+      "Open 24 hours, Monday to Saturday",
       "Choose this floor when it is already on your commute, not because it is “premium-er” copy",
     ],
     pricing: [
@@ -245,7 +245,7 @@ export const seoLandings: Record<string, SeoLanding> = {
       },
       {
         question: "Is Experion 24 hours?",
-        answer: "No. Hours are 9:00 AM–10:00 PM. For 24-hour access book Bhavya Corporate Tower.",
+        answer: "Yes, Monday to Saturday, with staff on site at night. It is closed on Sundays; Bhavya Corporate Tower is open on Sundays.",
       },
       {
         question: "How many seats are at Experion?",

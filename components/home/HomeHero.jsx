@@ -4,7 +4,7 @@ import { WHATSAPP_TOUR_URL } from "@/lib/siteData";
 
 const HERO_FACTS = [
   { value: "1,000+", label: "Seats across 3 floors" },
-  { value: "24 Hours", label: "Open at Bhavya Tower" },
+  { value: "24 Hours", label: "Open at all three centres" },
   { value: "₹5,500/mo", label: "Dedicated desks (+ GST)" },
 ];
 

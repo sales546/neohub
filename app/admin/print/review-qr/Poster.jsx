@@ -1,7 +1,7 @@
-import { Baloo_2 } from "next/font/google";
+import localFont from "next/font/local";
 
 // An Indian display face, chunky enough to read across a pantry.
-const baloo = Baloo_2({ subsets: ["latin"], weight: ["600", "800"], preload: false });
+const baloo = localFont({ src: "../../../fonts/baloo2-latin.woff2", weight: "600 800", preload: false });
 
 const ORANGE = "#ff5b2e", MARIGOLD = "#ffc233", CHAI = "#dc9148", INK = "#2b1206", CREAM = "#fff3dc";
 const GROUND = { "cyber-heights": "#2340c7", bhavya: "#0a6b4e", experion: "#8a1c4a" };
